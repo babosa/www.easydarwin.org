@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyRTSPClient - RTSP 取流 SDK（断线重连 / RTP over TCP）｜EasyDarwin</title>
+<meta name="description" content="EasyRTSPClient 是稳定、易用、支持断线重连的 RTSP Client 取流组件，把 RTSP 的 OPTIONS / DESCRIBE / SETUP / PLAY 交互封装成几个简单接口，支持 RTP over TCP 与 UDP 在线切换、IPv4 与 IPv6，覆盖 Windows、Linux、Android、iOS 与 ARM 平台。">
+<meta name="keywords" content="EasyRTSPClient,RTSP取流,RTSP客户端,RTSP拉流,RTSP SDK,RTP over TCP,断线重连,裸数据,二次开发,海康RTSP,大华RTSP,ARM,海思,EasyDarwin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EasyDarwin 开源社区">
+<meta property="og:title" content="EasyRTSPClient - RTSP 取流 SDK（断线重连 / RTP over TCP）｜EasyDarwin">
+<meta property="og:description" content="EasyRTSPClient 是稳定、易用、支持断线重连的 RTSP Client 取流组件，把 RTSP 的 OPTIONS / DESCRIBE / SETUP / PLAY 交互封装成几个简单接口，支持 RTP over TCP 与 UDP 在线切换、IPv4 与 IPv6，覆盖 Windows、Linux、Android、iOS 与 ARM 平台。">
+<link rel="icon" href="favicon.ico">
+<style>
+/* ============ Design tokens ============ */
+:root{
+  --green:#12b76a;
+  --green-bright:#2ce6a0;
+  --green-soft:#e8f8f0;
+  --ink:#0b1a15;
+  --ink-2:#142821;
+  --paper:#ffffff;
+  --mist:#f5f8f6;
+  --line:#e2ebe6;
+  --muted:#63776d;
+  --dark:#071a13;
+  --dark-2:#0c241b;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 14px 44px rgba(8,40,28,.075);
+  --shadow-lg:0 26px 70px rgba(8,40,28,.14);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Inter,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none}
+.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
+.mono{font-family:var(--mono)}
+.section{padding:60px 0 84px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--green);border-radius:2px}
+h1,h2,h3,h4{margin:0;line-height:1.22;letter-spacing:-.025em;font-weight:750}
+.sec-title{font-size:clamp(30px,3.6vw,46px);margin:20px 0 16px}
+.sec-sub{color:var(--muted);font-size:17px;max-width:720px;margin:0;line-height:1.85}
+.sec-head{margin-bottom:52px}
+.center{text-align:center}
+.center .sec-sub{margin-inline:auto}
+.center .eyebrow::before{display:none}
+
+/* ============ Header ============ */
+header{position:fixed;inset:0 0 auto;z-index:100;color:var(--ink);background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid rgba(11,26,21,.06);transition:background .3s,box-shadow .3s,border-color .3s}
+header.scrolled{background:rgba(255,255,255,.94);border-bottom-color:var(--line);box-shadow:0 6px 26px rgba(8,40,28,.06)}
+.nav{height:72px;display:flex;align-items:center;gap:34px}
+.brand{display:flex;align-items:center;flex-shrink:0}
+.brand img{height:46px;width:auto}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links a{padding:9px 15px;border-radius:9px;font-size:15px;font-weight:600;color:var(--ink);opacity:.7;transition:opacity .2s,background .2s,color .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;background:var(--green-soft);color:var(--green)}
+.nav-cta{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.gh-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:650;color:var(--ink);background:#fff;transition:.2s}
+.gh-btn:hover{background:var(--mist);border-color:#cfe0d6}
+.gh-btn svg{width:16px;height:16px;fill:currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 22px;border-radius:11px;font-size:14.5px;font-weight:700;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 10px 26px rgba(18,183,106,.28)}
+.btn-primary:hover{background:#0da75e;box-shadow:0 14px 32px rgba(18,183,106,.38)}
+.btn-ghost{border:1px solid #cfe0d6;color:var(--ink);background:rgba(255,255,255,.75)}
+.btn-ghost:hover{background:#fff;border-color:var(--green);color:var(--green)}
+.btn-light{background:#fff;color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.btn-outline{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn-outline:hover{border-color:var(--green);color:var(--green)}
+.menu-toggle{display:none;width:40px;height:40px;border-radius:10px;align-items:center;justify-content:center;color:inherit}
+.menu-toggle span{display:block;width:20px;height:2px;background:currentColor;position:relative;transition:.25s}
+.menu-toggle span::before,.menu-toggle span::after{content:"";position:absolute;left:0;width:20px;height:2px;background:currentColor;transition:.25s}
+.menu-toggle span::before{top:-6px}.menu-toggle span::after{top:6px}
+.menu-toggle.open span{background:transparent}
+.menu-toggle.open span::before{top:0;transform:rotate(45deg)}
+.menu-toggle.open span::after{top:0;transform:rotate(-45deg)}
+
+/* ============ Hero ============ */
+.hero{position:relative;background:linear-gradient(180deg,#e9f7f0 0%,#f4fbf7 55%,#fff 100%);color:var(--ink);padding:136px 0 72px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(820px 460px at 82% 6%,rgba(44,200,140,.2),transparent 68%),radial-gradient(640px 420px at 4% 88%,rgba(60,170,215,.11),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 92%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:min(1280px,calc(100% - 48px))}
+.banner-head{text-align:center;padding-bottom:56px}
+.banner-head .eyebrow::before{display:none}
+.banner-head .eyebrow{font-size:13px;letter-spacing:.18em}
+.hero h1{font-size:clamp(34px,4.6vw,66px);line-height:1.2;margin:22px 0 0;color:var(--ink);letter-spacing:-.015em}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#0d9e5c,#0aa983 55%,#0b86c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ============ Three-end chain (inside banner) ============ */
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:22px}
+.chain-step{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:24px;padding:42px 44px 38px;display:flex;flex-direction:column;gap:14px;box-shadow:0 6px 22px rgba(8,40,28,.05);transition:border-color .25s,box-shadow .25s,transform .25s}
+.chain-step:hover{border-color:rgba(18,183,106,.4);box-shadow:0 12px 30px rgba(8,40,28,.09);transform:translateY(-2px)}
+.chain-head{display:flex;align-items:center;gap:14px}
+.chain-num{font:700 13px var(--mono);color:var(--green);background:var(--green-soft);border-radius:7px;padding:5px 11px;letter-spacing:.05em}
+.chain-step h3{font-size:29px;margin:0;letter-spacing:-.01em;color:var(--ink)}
+.chain-step p{margin:0;font-size:18px;line-height:1.8;color:var(--muted)}
+.chain-parts{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:14px}
+.chain-parts a{display:block;font:600 14px var(--mono);padding:9px 16px;border-radius:8px;background:var(--mist);border:1px solid var(--line);color:#3c5648;transition:.2s}
+.chain-parts a:hover{background:var(--green-soft);border-color:rgba(18,183,106,.4);color:var(--green)}
+.chain-link{position:relative;display:flex;align-items:center;justify-content:center;min-width:124px}
+.chain-link::before{content:"";position:absolute;left:-22px;right:-22px;top:50%;border-top:1.5px dashed rgba(18,183,106,.42)}
+.chain-proto{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px;border-radius:14px;background:#f3fbf7;border:1px dashed rgba(18,183,106,.32)}
+.chain-proto span{font:700 13px var(--mono);letter-spacing:.02em;color:#0b8b52;background:rgba(18,183,106,.1);border:1px solid rgba(18,183,106,.28);border-radius:999px;padding:4px 12px;white-space:nowrap}
+
+/* ============ Products ============ */
+.products{background:var(--mist)}
+.products-head{display:flex;align-items:center;justify-content:space-between;gap:22px 44px;flex-wrap:wrap;margin-bottom:40px}
+.products-head .sec-head{margin-bottom:0;flex:1 1 400px;min-width:0}
+.products-head .sec-title{margin-bottom:0}
+.products-head .tabs{margin-bottom:0;flex:0 0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:34px}
+.tab{padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:650;color:var(--muted);transition:.2s}
+.tab:hover{border-color:var(--green);color:var(--green)}
+.tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 20px rgba(18,183,106,.24)}
+.tab .cnt{font:600 12px var(--mono);opacity:.6;margin-left:6px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(8,40,28,.025);transition:transform .3s,box-shadow .3s,border-color .3s}
+.pcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:rgba(18,183,106,.35)}
+.pcard-thumb{position:relative;display:block;aspect-ratio:16/10;background:#f0f4f2;overflow:hidden;cursor:pointer}
+.pcard-thumb img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.pcard:hover .pcard-thumb img{transform:scale(1.055)}
+.pcard-art{--a:#12b76a;--a-bg1:#eaf9f1;--a-bg2:#d7f2e4;width:100%;height:100%;padding:10px;background:radial-gradient(circle at 50% 20%,var(--a-bg1),var(--a-bg2) 78%);position:relative;overflow:hidden}
+.pcard-art.g-server{--a:#2f7de1;--a-bg1:#eef6ff;--a-bg2:#dbeaff}
+.pcard-art.g-client{--a:#8b5cf6;--a-bg1:#f7f2ff;--a-bg2:#e9defd}
+.pcard-art::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.035) 1px,transparent 1px);background-size:34px 34px}
+.pcard-art img{position:relative;display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid rgba(11,26,21,.08);box-shadow:0 6px 18px rgba(8,40,28,.12)}
+.pcard:hover .pcard-art img{transform:scale(1.04)}
+.pcard-body{padding:22px;flex:1}
+.pcard-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.pcard-head h3{font-size:20px;letter-spacing:-.02em}
+.tag{font:650 11.5px var(--mono);padding:4px 9px;border-radius:6px;letter-spacing:.02em}
+.tag-device{background:#e8f4ff;color:#1769b0}
+.tag-server{background:#e8f8f0;color:#0b8b52}
+.tag-client{background:#f3ecff;color:#7248c4}
+.pcard-desc{color:var(--muted);font-size:14.5px;line-height:1.8;margin:0 0 16px;min-height:78px}
+.pcard-tech{display:flex;flex-wrap:wrap;gap:6px}
+.pcard-tech span{font:600 11.5px var(--mono);padding:5px 8px;border-radius:5px;background:var(--mist);color:#6c8177;border:1px solid var(--line)}
+.pcard-tech .tech-type{font-weight:800;font-size:12px;letter-spacing:.01em;color:var(--ink);background:var(--green-soft);border-color:rgba(18,183,106,.3)}
+.pcard.hide{display:none}
+
+/* ============ Toolbox ============ */
+.toolbox{background:#fff}
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tool{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:#fff;transition:.25s}
+.tool:hover{box-shadow:var(--shadow);transform:translateY(-3px);border-color:rgba(18,183,106,.3)}
+.tool .t-thumb{display:block;aspect-ratio:16/9;background:var(--mist);overflow:hidden}
+.tool .t-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.tool:hover .t-thumb img{transform:scale(1.04)}
+.tool .t-body{padding:16px 17px}
+.tool .t-body h4{font-size:16px;margin-bottom:7px}
+.tool .t-body h4 a{color:inherit}
+.tool .t-body h4 a:hover{color:var(--green)}
+.tool .t-body p{font-size:13.5px;color:var(--muted);line-height:1.7;margin:0}
+
+/* ============ Footer ============ */
+footer{background:var(--mist);color:var(--muted);padding:56px 0 0;border-top:1px solid var(--line)}
+.foot-contact{display:flex;align-items:center;justify-content:space-between;gap:0;padding-bottom:52px}
+.fc-about{flex:0 1 auto;width:46.8%;max-width:none;margin:0;transform:translateY(-10px)}
+.fc-contact{flex:0 0 auto}
+.fc-about .foot-logo{display:block;height:104px;width:auto;margin:0 auto 30px}
+.fc-about h4,.fc-contact h4{font-size:18px;color:var(--ink);margin-bottom:18px;letter-spacing:-.01em}
+.fc-about p{font-size:14.5px;line-height:1.95;margin:0 0 14px;color:#5c7266}
+.fc-more{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:0;border:0;background:none;cursor:pointer;font:700 14px/1.6 inherit;color:var(--green);transition:gap .2s}
+.fc-more:hover{gap:9px}
+.fc-list{display:grid;gap:13px;margin:0;padding:0;list-style:none}
+.fc-list li{display:flex;gap:14px;font-size:14.5px;line-height:1.7}
+.fc-list li>span{flex:0 0 68px;color:#84988c}
+.fc-list li>div{color:var(--ink);font-weight:600}
+.fc-list a{color:var(--ink);font-weight:600;transition:color .2s}
+.fc-list a:hover{color:var(--green)}
+.fc-list small{display:block;font-weight:500;color:#7e9287;font-size:13px;margin-top:1px}
+.fc-qr{display:flex;gap:26px;justify-content:center}
+.fc-qr figure{margin:0;text-align:center}
+.fc-qr img{display:block;width:122px;height:122px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px}
+.fc-qr figcaption{margin-top:12px;font-size:14px;color:#5c7266}
+.foot-bottom{border-top:1px solid var(--line);padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#7e9287}
+.foot-bottom a:hover{color:var(--green)}
+
+/* ============ Service modal ============ */
+.modal{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(11,26,21,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.modal-panel{position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:34px 36px 30px}
+.modal-close{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:.2s}
+.modal-close:hover{background:var(--green-soft);border-color:var(--green);color:var(--green);transform:rotate(90deg)}
+.modal-panel h3{font-size:24px;margin:14px 0 12px}
+.modal-lead{color:var(--muted);font-size:15px;line-height:1.85;margin:0 0 24px}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.svc-card{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--mist);padding:22px 22px 20px}
+.svc-tag{display:inline-block;font:700 12px var(--mono);letter-spacing:.06em;color:var(--green);background:#fff;border:1px solid rgba(18,183,106,.25);border-radius:6px;padding:3px 8px}
+.svc-card h4{font-size:16px;line-height:1.55;margin:12px 0 16px;letter-spacing:-.01em}
+.svc-card dl{margin:0;display:grid;gap:12px}
+.svc-card dt{font-size:13px;color:#84988c;margin-bottom:2px}
+.svc-card dd{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink)}
+.svc-card dd b{color:var(--green);font-size:16px}
+.modal-foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.85;color:var(--muted)}
+.modal-foot b{color:var(--ink)}
+
+
+/* ============ Reveal ============ */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+/* ============ Responsive ============ */
+@media (max-width:1080px){
+  .nav-links{gap:0}.nav-links a{padding:9px 10px;font-size:14px}
+  .chain-link{min-width:112px}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .tool-grid{grid-template-columns:repeat(2,1fr)}
+  .fc-about{width:46%}
+  .fc-qr{gap:18px}
+  .fc-qr img{width:104px;height:104px}
+}
+@media (max-width:860px){
+  .section{padding:48px 0 64px}
+  .nav-links{position:absolute;top:72px;left:0;right:0;display:none;flex-direction:column;align-items:stretch;gap:2px;padding:14px 24px 20px;background:rgba(255,255,255,.98);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(8,40,28,.08)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 14px;font-size:15px}
+  .menu-toggle{display:flex;margin-left:auto}
+  .gh-btn{display:none}
+  .hero{padding:114px 0 50px}
+  .banner-head{padding-bottom:38px}
+  .products-head{margin-bottom:30px}
+  .chain{grid-template-columns:1fr;gap:0}
+  .chain-link{padding:18px 0;min-width:0}
+  .chain-link::before{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:1.5px dashed rgba(18,183,106,.42)}
+  .chain-proto{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%;padding:10px}
+  .foot-contact{flex-direction:column;align-items:flex-start;gap:36px}
+  .fc-about{width:100%;transform:none}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 32px)}
+  .hero h1{font-size:29px;margin-top:14px}
+  .chain-step{padding:24px 22px 22px}
+  .chain-step h3{font-size:21px}
+  .chain-step p{font-size:15px}
+  .chain-parts a{font-size:12.5px;padding:5px 11px}
+  .pgrid,.tool-grid{grid-template-columns:1fr}
+  .pcard-desc{min-height:0}
+  .fc-qr{gap:18px}
+  .fc-qr img{width:108px;height:108px}
+  .fc-list li>span{flex-basis:62px}
+  .svc-grid{grid-template-columns:1fr}
+  .modal{padding:16px}
+  .modal-panel{padding:28px 22px 24px}
+  .modal-panel h3{font-size:21px}
+  .sec-head{margin-bottom:34px}
+}
+</style>
+<style>
+/* ============ Product page ============ */
+html{scroll-padding-top:132px}
+.phero{position:relative;background:linear-gradient(180deg,#e9f7f0 0%,#f4fbf7 55%,#fff 100%);padding:100px 0 28px;overflow:hidden}
+.phero::before{content:"";position:absolute;inset:0;background:radial-gradient(820px 460px at 84% 4%,rgba(44,200,140,.2),transparent 68%),radial-gradient(640px 420px at 4% 90%,rgba(60,170,215,.11),transparent 70%);pointer-events:none}
+.phero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 92%);pointer-events:none}
+.phero .wrap{position:relative;z-index:2}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:22px}
+.crumb a{color:var(--muted);transition:color .2s}
+.crumb a:hover{color:var(--green)}
+.crumb i{font-style:normal;color:#a9bab1}
+.ptitle{margin:0 0 20px;font-size:clamp(24px,2.5vw,30px);line-height:1.4;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.ptitle span{font-weight:500;color:var(--muted);font-size:.86em}
+.psummary{margin:0;padding:22px 26px 20px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.psummary ul{margin:0;padding-left:20px}
+.psummary li{font-size:15.5px;line-height:1.9;color:var(--muted);margin:0 0 4px}
+.psummary li b{color:var(--ink);font-weight:600}
+.psummary li a{color:var(--green);font-weight:600}
+@media (max-width:600px){.psummary{padding:18px 16px 16px}.psummary li{font-size:14.5px;line-height:1.85}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.pcta{display:flex;gap:12px;flex-wrap:wrap}
+.pcta .btn{padding:12px 22px;font-size:15px}
+.cta-hint{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.cta-hint a{color:var(--green);font-weight:600}
+
+/* 二级锚点导航 */
+.subnav{position:sticky;top:72px;z-index:90;background:rgba(255,255,255,.92);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+.subnav .wrap{display:flex;align-items:center;gap:4px;height:52px;overflow-x:auto;scrollbar-width:none}
+.subnav .wrap::-webkit-scrollbar{display:none}
+.subnav a{flex:0 0 auto;padding:7px 14px;border-radius:9px;font-size:14.5px;font-weight:600;color:var(--muted);transition:.2s}
+.subnav a:hover,.subnav a.active{background:var(--green-soft);color:var(--green)}
+
+/* 通用版块 */
+.psec{padding:64px 0}
+.psec.alt{background:var(--mist);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.psec .sec-head{margin-bottom:30px}
+.psec .sec-head h2{font-size:clamp(24px,2.6vw,34px);margin:0 0 12px;letter-spacing:-.02em}
+.psec .sec-title{font-size:clamp(24px,2.6vw,34px);margin:0 0 10px}
+.psec .sec-head p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.85;max-width:880px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:22px 24px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.card h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.85}
+.card p + p{margin-top:8px}
+/* 应用场景：图标卡 */
+.card.sc{padding:22px 24px}
+.card.sc h3{gap:9px;margin:0 0 10px}
+.sc-ico{display:block;width:24px;height:24px;flex:none;color:var(--green)}
+.sc-ico.b{color:#2f7de1}
+.sc-ico .i1{fill:currentColor}
+.sc-ico .i2{fill:currentColor;opacity:.52}
+.sc-ico .w{fill:#fff}
+.sc-ico .s1{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sc-ico .sw{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{width:28px;height:28px;flex:none;border-radius:8px;background:var(--green-soft);color:#0c7a4a;font:700 13px var(--mono);display:grid;place-items:center}
+.mtag{font:700 11.5px var(--mono);color:#b45309;background:#fdf0e1;border:1px solid #f6d9b8;padding:3px 9px;border-radius:999px}
+ul.tight{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.85}
+ul.tight li{margin:4px 0}
+ul.tight b{color:var(--ink)}
+code{font-family:var(--mono);font-size:.9em;background:var(--mist);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:#142821}
+
+/* 图框 */
+.figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 2px 8px rgba(8,40,28,.025);overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:860px}
+.figure img.flow-img{display:block;width:100%;max-width:1081px;height:auto;margin:0 auto;border-radius:10px}
+.figure figcaption{margin-top:14px;font-size:13.5px;color:var(--muted);text-align:center}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.75}
+th{background:var(--mist);font-size:13.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:var(--mono);font-size:13.5px;white-space:nowrap;color:#142821}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff}
+.pill.o{color:#b45309;background:#fdf0e1;border-color:#f6d9b8}
+.tbl-title{font-size:17px;margin:0 0 12px}
+.tbl-note{font-size:13.5px;color:var(--muted);margin:12px 0 0;line-height:1.8}
+
+/* 代码 */
+.code-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid #1e293b;background:#0f172a}
+.code-head{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#1e293b;color:#cbd5e1;font-size:13px}
+.code-head .dot{width:9px;height:9px;border-radius:50%;background:#475569}
+.code-head .title{margin-left:6px;font-family:var(--mono)}
+.copy{margin-left:auto;background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:7px;font-size:12.5px;padding:4px 12px;cursor:pointer;transition:.2s}
+.copy:hover{background:#475569}
+pre{margin:0;padding:18px 20px;overflow-x:auto;color:#e2e8f0;font-size:13.5px;line-height:1.7;font-family:var(--mono)}
+pre code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
+.k{color:#7dd3fc}.s{color:#fca5a5}.c{color:#94a3b8;font-style:italic}.f{color:#fcd34d}.n{color:#86efac}
+
+/* 提示条 */
+.note{display:flex;gap:14px;align-items:flex-start;border:1px solid #f6d9b8;background:#fdf0e1;border-radius:var(--radius-sm);padding:16px 18px;margin-top:18px}
+.note.info{border-color:#bfe3d0;background:var(--green-soft)}
+.note b{color:#b45309;flex:none;white-space:nowrap;font-size:14.5px}
+.note.info b{color:#0c7a4a}
+.note p{margin:0;font-size:14.5px;line-height:1.85;color:var(--muted)}
+
+/* 缓冲区估算器 */
+.calc{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;margin-top:16px}
+.field{margin-bottom:16px}
+.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:7px}
+.field label b{color:var(--ink);font-family:var(--mono)}
+.field input[type=range]{width:100%;accent-color:var(--green)}
+.result{background:var(--mist);border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px}
+.result .row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line)}
+.result .row:last-of-type{border-bottom:none}
+.result .row span{color:var(--muted);font-size:14px}
+.result .row b{font-size:20px;color:#0c7a4a;font-variant-numeric:tabular-nums}
+.gauge{height:10px;border-radius:999px;background:#e2ebe6;overflow:hidden;margin:12px 0 6px}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,#5fe0a6,var(--green));border-radius:999px}
+.gauge-hint{font-size:13px;color:var(--muted)}
+
+/* 键值列表 */
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 24px;font-size:14.5px}
+.kv div{display:flex;gap:12px;border-bottom:1px dashed var(--line);padding:9px 0}
+.kv span{color:var(--muted);min-width:104px;flex:none}
+.kv b{font-weight:600}
+
+/* 链接卡 */
+.link-card a{color:var(--green);font-weight:600;word-break:break-all}
+
+@media (max-width:1080px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .calc{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .phero{padding:92px 0 22px}
+  .psec{padding:48px 0}
+  .g2,.g3{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .g2,.g3,.g4,.kv{grid-template-columns:1fr}
+  .figure{padding:14px}
+}
+
+/* ============ EasyRTSPClient page ============ */
+/* 视频教程 */
+.vids{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.vid{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;box-shadow:0 2px 8px rgba(8,40,28,.025);display:flex;flex-direction:column}
+.vid-player{position:relative;display:block;width:100%;padding:0;border:0;background:#0b1a15;aspect-ratio:16/9;cursor:pointer;overflow:hidden}
+.vid-player img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.vid-player:hover img{transform:scale(1.04)}
+.vid-player::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,26,20,.08) 0%,rgba(8,26,20,.42) 100%)}
+.vid-play{position:absolute;left:50%;top:50%;z-index:2;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(8,26,20,.28);transition:transform .2s ease,background .2s ease}
+.vid-player:hover .vid-play{transform:scale(1.08);background:#fff}
+.vid-play svg{width:20px;height:20px;margin-left:3px;fill:#0c7a4a}
+.vid-dur{position:absolute;right:10px;bottom:10px;z-index:2;font-size:12px;font-weight:600;color:#fff;background:rgba(8,26,20,.72);padding:3px 8px;border-radius:6px;font-family:var(--mono)}
+/* 点击后替换为固定 16:9 的播放器容器，避免 iframe 退回默认高度 */
+.vid-frame{position:relative;width:100%;aspect-ratio:16/9;background:#0b1a15;overflow:hidden}
+.vid-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.vid-body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.vid-body h3{margin:0 0 8px;font-size:16px;line-height:1.5;letter-spacing:-.01em}
+.vid-body p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+/* 步骤标题 */
+.step-title{font-size:17px;margin:34px 0 12px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.step-title .num{width:26px;height:26px;font-size:12px}
+.step-title:first-of-type{margin-top:0}
+.step-lead{margin:0 0 16px;color:var(--muted);font-size:14.5px;line-height:1.85;max-width:880px}
+.step-lead b{color:var(--ink);font-weight:600}
+/* 截图 */
+.shot{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.shot figcaption{margin-top:12px;font-size:14px;line-height:1.85;color:var(--muted)}
+.shot figcaption b{color:var(--ink)}
+.shot.tall img{max-height:620px;width:auto;max-width:100%;margin:0 auto}
+.shots-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.shots-1{margin-top:18px}
+/* 代码截图 */
+.codeshots{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.codeshot{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.codeshot h4{margin:0 0 10px;font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.codeshot img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+.codeshot p{margin:10px 0 0;font-size:13.5px;line-height:1.8;color:var(--muted)}
+.codeshot.wide{grid-column:1 / -1}
+.codeshot.wide img{max-width:760px}
+/* 平台标签 */
+.plat{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.plat span{font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+/* 表格横向滚动 */
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius-sm)}
+.tbl-scroll table{min-width:680px}
+/* 下载卡 */
+.tries{display:grid;grid-template-columns:1fr;gap:18px}
+.try{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:22px 24px;box-shadow:0 2px 8px rgba(8,40,28,.025);display:flex;flex-direction:column}
+.try h3{margin:0 0 8px;font-size:17px;letter-spacing:-.01em}
+.try p{margin:0 0 16px;color:var(--muted);font-size:14.5px;line-height:1.85;flex:1}
+.try a{font-size:14.5px;font-weight:600;color:var(--green)}
+@media (max-width:980px){
+  .vids,.shots-2,.codeshots,.tries{grid-template-columns:1fr}
+  .shot.tall img{max-height:none;width:100%}
+}
+</style>
+<script>
+var _hmt = _hmt || [];
+(function() {
+var hm = document.createElement("script");
+hm.src = "https://hm.baidu.com/hm.js?d2db72b1f8f07dc33e6ef40d91fb50d3";
+var s = document.getElementsByTagName("script")[0];
+s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header id="header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="EasyDarwin 首页"><img src="resource/img/logo-nav.png" alt="EasyDarwin"></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">首页</a>
+      <a href="index.html#products" class="active">产品</a>
+      <a href="index.html#toolbox">开源工具</a>
+      <a href="#contact">联系我们</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="gh-btn" href="https://github.com/EasyDarwin" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Github
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="打开菜单"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== Product hero ===== -->
+<section class="phero" id="top">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="index.html">首页</a><i>/</i><a href="index.html#products">产品</a><i>/</i><span>EasyRTSPClient</span>
+    </nav>
+    <h1 class="ptitle">EasyRTSPClient<span>（RTSP 取流组件）</span></h1>
+    <div class="psummary">
+      <ul>
+        <li><b>功能概述：</b>一套稳定、易用、支持断线重连的 RTSP Client 组件，把 RTSP 的 OPTIONS / DESCRIBE / SETUP / PLAY 整个交互流程封装成几个简单接口，取流过程中不用再操心内存释放。支持 RTP over TCP 与 UDP 在线切换，同时兼容 IPv4 与 IPv6 网络环境。做 RTSP 拉流、接入海康 RTSP 或大华 RTSP 设备，都不用自己写信令栈。</li>
+        <li><b>开发语言：</b>C / C++ 原生实现，提供各平台预编译库与完整源码</li>
+        <li><b>支持平台：</b>Windows / Linux（32 &amp; 64 位）/ Android / iOS / ARM（海思 hisiv100 ~ hisiv600 等）</li>
+        <li><b>下载地址：</b><a href="https://www.easydarwin.com/?k=easyrtspclient" target="_blank" rel="noopener">官方下载 ↗</a>、<a href="https://github.com/EasyDarwin/EasyRTSPClient" target="_blank" rel="noopener">Github ↗</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Sub nav ===== -->
+<div class="subnav">
+  <div class="wrap">
+    <a href="#videos" class="active">视频教程</a>
+    <a href="#features">核心能力</a>
+    <a href="#analyze">取流分析</a>
+    <a href="#sdk">二次开发</a>
+    <a href="#arch">工作原理</a>
+    <a href="#scenes">应用场景</a>
+    <a href="#spec">技术规格</a>
+    <a href="#download">体验与下载</a>
+  </div>
+</div>
+
+
+<section id="videos" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>视频教程</h2>
+      <p>以下视频由 EasyDarwin 官方 B 站账号发布，分别演示 EasyRTSPClient 工具版的取流分析过程，以及如何基于它二次开发一个 RTSP 客户端。点击封面即可在页面内播放。</p>
+    </div>
+    <div class="vids">
+      <article class="vid">
+        <button class="vid-player" type="button" data-src="https://player.bilibili.com/player.html?isOutside=true&amp;bvid=BV1PFVDzYEo2&amp;cid=29875899503&amp;p=1&amp;autoplay=1" aria-label="播放：EasyRTSPClient 拉流分析工具">
+          <img src="resource/img/rtspclient/video-1.webp" alt="EasyRTSPClient 拉流分析工具视频封面" loading="lazy">
+          <span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></span>
+          <span class="vid-dur">09:52</span>
+        </button>
+        <div class="vid-body">
+          <h3>拉流分析工具实战</h3>
+          <p>用工具版拉一路 RTSP 实时流，逐帧查看视频帧类型、时间戳、fps 与 GOP 结构，定位取流环节的问题。</p>
+        </div>
+      </article>
+      <article class="vid">
+        <button class="vid-player" type="button" data-src="https://player.bilibili.com/player.html?isOutside=true&amp;bvid=BV1WrVDzeEsg&amp;cid=29879304767&amp;p=1&amp;autoplay=1" aria-label="播放：基于 EasyRTSPClient 二次开发 RTSP 客户端">
+          <img src="resource/img/rtspclient/video-2.webp" alt="基于 EasyRTSPClient 二次开发视频封面" loading="lazy">
+          <span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></span>
+          <span class="vid-dur">22:19</span>
+        </button>
+        <div class="vid-body">
+          <h3>二次开发 RTSP 客户端</h3>
+          <p>从初始化、设置回调、打开流地址到接收音视频裸数据，完整走一遍 SDK 接入流程并落地成一个可运行的客户端。</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+
+<section id="features" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>核心能力</h2>
+      <p>RTSP 取流本身协议细节多、设备差异大，EasyRTSPClient 的价值在于把这些复杂度收进组件内部：上层只需要给一个 URL，就能稳定拿到带时间戳的音视频裸数据。作为一个成熟的 RTSP SDK，它要解决的就是 RTSP 拉流环节的稳定性问题。</p>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3><span class="num">1</span>全流程封装</h3><p>把 OPTIONS / DESCRIBE / SETUP / PLAY 的完整信令交互封装成几个接口，上层不用自己拼请求、解析 SDP。</p></div>
+      <div class="card"><h3><span class="num">2</span>断线自动重连</h3><p>网络中断或设备重启后自动重新建立会话，长时间运行不需要上层介入，适合无人值守的接入场景。</p></div>
+      <div class="card"><h3><span class="num">3</span>TCP / UDP 可选</h3><p>支持 RTP over TCP 与 UDP，命令行或接口层面即可指定传输模式，适配不同网络环境下的穿透需求。</p></div>
+      <div class="card"><h3><span class="num">4</span>设备兼容性强</h3><p>已适配国内主流摄像机厂家的私有字段与兼容性问题，能够接入市面上绝大多数 IPC，海康 RTSP 与大华 RTSP 地址格式可直接使用。</p></div>
+      <div class="card"><h3><span class="num">5</span>裸数据直接落盘</h3><p>音频、视频裸数据可直接保存成文件，便于用专业分析工具做后续的音视频分析。</p></div>
+      <div class="card"><h3><span class="num">6</span>时间戳精准回调</h3><p>每一帧都带准确的时间戳与帧类型标识，上层做同步、录像或转推时不需要再自己推算。</p></div>
+      <div class="card"><h3><span class="num">7</span>内存自动管理</h3><p>组件内部负责缓冲区与资源的申请和释放，上层不必操心内存释放问题，降低长期运行的泄漏风险。</p></div>
+      <div class="card"><h3><span class="num">8</span>IPv4 / IPv6 双栈</h3><p>同时兼容 IPv4 与 IPv6 网络环境，适应 4G、5G 以及运营商 IPv6 化后的接入需求。</p></div>
+      <div class="card"><h3><span class="num">9</span>全平台预编译库</h3><p>Windows、Linux 32/64 位、Android、iOS 以及海思等多款 ARM 芯片均提供预编译库，可直接集成。</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="analyze" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>取流分析</h2>
+      <p>EasyRTSPClient 既能作为 SDK 集成，也自带一个命令行工具版。现场排查问题时，用工具版拉一路流就能把信令、数据类型、时间戳和裸数据都看清楚，不需要先搭一套开发环境。</p>
+    </div>
+
+    <h3 class="step-title"><span class="num">1</span>信令与数据一目了然</h3>
+    <p class="step-lead">用 EasyRTSPClient 作为工具获取 RTSP 实时流，可以简单明了地看到实时流的情况：<b>信令流程清晰可见</b>、<b>取到的数据类型清楚打印</b>、<b>时间戳精准回调</b>、<b>音频与视频裸数据直接保存</b>。</p>
+    <figure class="shot tall">
+      <img src="resource/img/rtspclient/20240725_7dd3450374b31f866a6b2b8739c88f45.webp" alt="EasyRTSPClient 工具版运行日志，逐帧打印视频帧类型、时间戳与数据长度" loading="lazy">
+      <figcaption>工具版运行输出：每一帧的通道号、帧类型、时间戳、帧长度与累计字节数都逐行打印，取流过程完全透明。</figcaption>
+    </figure>
+
+    <h3 class="step-title"><span class="num">2</span>裸数据落盘后做专业分析</h3>
+    <p class="step-lead">通过 EasyRTSPClient 存储下来的音视频数据，可以直接交给 <b>Elecard StreamEye</b> 这类专业分析工具，做码流结构、帧类型与时间戳的进一步分析。</p>
+    <div class="shots-2">
+      <figure class="shot">
+        <img src="resource/img/rtspclient/20240725_b6ded3889c7bb4a65e2f9fb6a96c5389.webp" alt="工具版保存下来的音频与视频裸数据文件列表" loading="lazy">
+        <figcaption>工具版在输出目录里生成的裸数据文件：音频保存为 AAC，视频按编码分别保存为 H.264 与 H.265 裸流。</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="resource/img/rtspclient/20240725_bb1b914cc5d8fdc629ac0290f774b872.webp" alt="用 Elecard StreamEye 分析保存下来的视频裸数据" loading="lazy">
+        <figcaption>把保存的裸流丢进 Elecard StreamEye，逐帧查看帧类型、码率曲线与时间戳是否正常。</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="step-title"><span class="num">3</span>H.264 / H.265 裸数据分析</h3>
+    <p class="step-lead">再通过 H.264、H.265 视频与音频分析工具做裸数据分析，就能清楚地知道收到的数据到底有没有问题。</p>
+    <figure class="shot shots-1">
+      <img src="resource/img/rtspclient/20240726_ac3cdf0afea96bdf716d810ff6c52d60.webp" alt="用 H.264 分析工具查看裸数据的帧结构与码流信息" loading="lazy">
+      <figcaption>裸流分析工具里可以同时看到画面、帧序列与码流参数，参数集是否正确、有没有丢帧一目了然。</figcaption>
+    </figure>
+
+    <h3 class="step-title"><span class="num">4</span>一个真实排障案例</h3>
+    <p class="step-lead">在一次实时播放过程中切换码率时出现花屏，用 EasyRTSPClient 查看关键帧的数据变化才定位到问题：理论上切换码率时 PPS 不会变化，但某些摄像机在切换码率时 PPS 发生了变化。发现 PPS 变化后重新设置解码参数，才解决了切换码率花屏的问题。</p>
+    <figure class="shot tall shots-1">
+      <img src="resource/img/rtspclient/20240725_000eb7419fbdd5d3eee67e7e7a7cefb2.webp" alt="关键帧数据变化对比，定位 PPS 变化导致的切换码率花屏" loading="lazy">
+      <figcaption>对比切换码率前后的关键帧数据，可以直接看到参数集的变化位置——这类问题靠播放器日志很难发现。</figcaption>
+    </figure>
+
+    <div class="note info">
+      <b>工具版的定位</b>
+      <p>工具版不是演示程序，而是排障工具：它把组件内部的状态原样打印出来，让「流到底取到了什么」这个问题有据可查。技术研发快速迭代时用它验证设备行为，安防运维现场排查时用它确认问题出在设备、网络还是上层应用。</p>
+    </div>
+  </div>
+</section>
+
+
+<section id="sdk" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>二次开发</h2>
+      <p>作为 SDK 使用时，EasyRTSPClient 以 RTSP Client 的形式从 RTSP URL 把音视频取到本地，并通过回调把数据交给上层。下面是原站教程中的编译方式、命令行用法与回调数据说明截图。</p>
+    </div>
+
+    <h3 class="step-title"><span class="num">1</span>编译</h3>
+    <div class="codeshots">
+      <figure class="codeshot">
+        <h4>Windows 编译</h4>
+        <img src="resource/img/rtspclient/20240725_b9adb763f9068ff62f0cec2f7df6d929.webp" alt="Windows 编译方法：Visual Studio 2010 打开解决方案" loading="lazy">
+        <p>用 Visual Studio 打开 <code>win/EasyRTSPClient.sln</code> 直接编译。</p>
+      </figure>
+      <figure class="codeshot">
+        <h4>Linux 编译</h4>
+        <img src="resource/img/rtspclient/20240725_065edee405312d55828b1fde4068e6f3.webp" alt="Linux 编译方法：执行 Buildit 脚本" loading="lazy">
+        <p>给构建脚本加上可执行权限后运行 <code>./Buildit</code>。</p>
+      </figure>
+    </div>
+
+    <h3 class="step-title"><span class="num">2</span>命令行用法</h3>
+    <figure class="codeshot wide">
+      <h4>Usage</h4>
+      <img src="resource/img/rtspclient/20240725_1fa6299a0099f214abc0f6baee605a2f.webp" alt="EasyRTSPClient 命令行参数说明" loading="lazy">
+      <p>三个参数即可跑起来：流地址 <code>-d</code>、传输模式 <code>-m</code>（tcp / udp，默认 tcp）、是否保存裸数据 <code>-s</code>（yes / no，默认 yes）。</p>
+    </figure>
+
+    <h3 class="step-title"><span class="num">3</span>回调数据类型</h3>
+    <div class="codeshots">
+      <figure class="codeshot wide">
+        <h4>可回调的数据类型</h4>
+        <img src="resource/img/rtspclient/20240725_829f9258437d56b10231b5ba037b109e.webp" alt="EasyRTSPClient 可回调的六种数据类型" loading="lazy">
+        <p>视频帧、音频帧、事件帧、RTP 帧、SDP 帧与媒体类型数据都可以单独回调，上层按需订阅。</p>
+      </figure>
+      <figure class="codeshot">
+        <h4>支持的视频编码</h4>
+        <img src="resource/img/rtspclient/20240725_4a50bbe0223bb49038b60e22864cb0de.webp" alt="视频帧数据支持的编码格式" loading="lazy">
+        <p>视频帧数据支持 H.265、H.264、MJPEG 与 MPEG4。</p>
+      </figure>
+      <figure class="codeshot">
+        <h4>视频帧标识</h4>
+        <img src="resource/img/rtspclient/20240725_a9cb482bbd7ffc1f962e39f5c3fe7239.webp" alt="视频帧类型标识" loading="lazy">
+        <p>帧类型区分 I 帧、P 帧、B 帧与 JPEG 帧。</p>
+      </figure>
+      <figure class="codeshot">
+        <h4>H.264 关键帧数据结构</h4>
+        <img src="resource/img/rtspclient/20240725_366e32c7db679b729f04f51e138b1d93.webp" alt="H.264 关键帧输出数据结构：SPS + PPS + I 帧" loading="lazy">
+        <p>回调出 H.264 关键帧时，输出的是 SPS + PPS + I 帧的组合。</p>
+      </figure>
+      <figure class="codeshot">
+        <h4>H.265 关键帧数据结构</h4>
+        <img src="resource/img/rtspclient/20240725_b38bda00533ebe0a9968e7fb0777d35a.webp" alt="H.265 关键帧输出数据结构：VPS + SPS + PPS + I 帧" loading="lazy">
+        <p>回调出 H.265 关键帧时，输出的是 VPS + SPS + PPS + I 帧的组合。</p>
+      </figure>
+      <figure class="codeshot wide">
+        <h4>支持的音频编码</h4>
+        <img src="resource/img/rtspclient/20240725_dee9f5d42dff1b9dec6d91ef5f0fa58c.webp" alt="音频帧数据支持的编码格式" loading="lazy">
+        <p>音频帧数据支持 AAC、G711A、G711U 与 G726。</p>
+      </figure>
+    </div>
+
+    <p class="tbl-note">完整的接口定义、回调结构体与示例工程见 <a href="https://github.com/EasyDarwin/EasyRTSPClient" target="_blank" rel="noopener" style="color:var(--green);font-weight:600">Github ↗</a>，本页只给能力范围。</p>
+  </div>
+</section>
+
+
+<section id="arch" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>工作原理</h2>
+      <p>一次取流由五个接口串起来：初始化实例、设置数据回调、打开流地址、停止取流、释放实例。信令交互与缓冲区管理都在组件内部完成，上层只通过回调拿到数据。</p>
+    </div>
+    <figure class="figure">
+      
+<svg viewBox="0 0 1120 330" role="img" aria-label="EasyRTSPClient 调用流程：初始化实例、设置数据回调、打开流地址开始取流，数据经回调交给上层，最后停止取流并释放实例">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#12b76a"/>
+    </marker>
+    <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#7f9a8c"/>
+    </marker>
+  </defs>
+
+  <text x="16" y="34" font-size="13" font-weight="700" fill="#0c7a4a">调用流程</text>
+  <text x="16" y="54" font-size="12" fill="#5c7266">五个接口完成一次取流，数据通过回调异步交给上层</text>
+
+  <!-- 1 -->
+  <rect x="16" y="84" width="176" height="118" rx="14" fill="#e8f8f0" stroke="#12b76a" stroke-opacity=".4"/>
+  <text x="32" y="114" font-size="14.5" font-weight="700" fill="#0b1a15">初始化实例</text>
+  <text x="32" y="140" font-size="11.5" fill="#5c7266">创建拉流对象</text>
+  <text x="32" y="160" font-size="11.5" fill="#5c7266">分配内部缓冲</text>
+  <text x="32" y="182" font-size="11.5" font-weight="700" fill="#0c7a4a">Init</text>
+
+  <!-- 2 -->
+  <rect x="232" y="84" width="176" height="118" rx="14" fill="#fff" stroke="#dce6e0"/>
+  <text x="248" y="114" font-size="14.5" font-weight="700" fill="#0b1a15">设置数据回调</text>
+  <text x="248" y="140" font-size="11.5" fill="#5c7266">视频帧 / 音频帧</text>
+  <text x="248" y="160" font-size="11.5" fill="#5c7266">事件 / RTP / SDP</text>
+  <text x="248" y="182" font-size="11.5" font-weight="700" fill="#0c7a4a">SetCallback</text>
+
+  <!-- 3 -->
+  <rect x="448" y="84" width="176" height="118" rx="14" fill="#e8f8f0" stroke="#12b76a" stroke-opacity=".4"/>
+  <text x="464" y="114" font-size="14.5" font-weight="700" fill="#0b1a15">打开流地址</text>
+  <text x="464" y="140" font-size="11.5" fill="#5c7266">OPTIONS / DESCRIBE</text>
+  <text x="464" y="160" font-size="11.5" fill="#5c7266">SETUP / PLAY</text>
+  <text x="464" y="182" font-size="11.5" font-weight="700" fill="#0c7a4a">OpenStream</text>
+
+  <!-- 4 -->
+  <rect x="664" y="84" width="176" height="118" rx="14" fill="#fff" stroke="#dce6e0"/>
+  <text x="680" y="114" font-size="14.5" font-weight="700" fill="#0b1a15">数据回调</text>
+  <text x="680" y="140" font-size="11.5" fill="#5c7266">带时间戳与帧类型</text>
+  <text x="680" y="160" font-size="11.5" fill="#5c7266">裸数据交给上层</text>
+  <text x="680" y="182" font-size="11.5" font-weight="700" fill="#0c7a4a">上层业务处理</text>
+
+  <!-- 5 -->
+  <rect x="880" y="84" width="224" height="118" rx="14" fill="#fff" stroke="#dce6e0"/>
+  <text x="896" y="114" font-size="14.5" font-weight="700" fill="#0b1a15">停止与释放</text>
+  <text x="896" y="140" font-size="11.5" fill="#5c7266">停止取流</text>
+  <text x="896" y="160" font-size="11.5" fill="#5c7266">释放拉流对象与缓冲</text>
+  <text x="896" y="182" font-size="11.5" font-weight="700" fill="#0c7a4a">CloseStream / Deinit</text>
+
+  <!-- 箭头 -->
+  <path d="M192 143 H228" fill="none" stroke="#12b76a" stroke-width="1.8" marker-end="url(#ar)"/>
+  <path d="M408 143 H444" fill="none" stroke="#12b76a" stroke-width="1.8" marker-end="url(#ar)"/>
+  <path d="M624 143 H660" fill="none" stroke="#12b76a" stroke-width="1.8" marker-end="url(#ar)"/>
+  <path d="M840 143 H876" fill="none" stroke="#12b76a" stroke-width="1.8" marker-end="url(#ar)"/>
+
+  <!-- 重连 -->
+  <rect x="448" y="238" width="392" height="60" rx="12" fill="#fff" stroke="#dce6e0" stroke-dasharray="5 4"/>
+  <text x="644" y="265" font-size="13.5" font-weight="700" fill="#0b1a15" text-anchor="middle">断线自动重连</text>
+  <text x="644" y="285" font-size="12" fill="#5c7266" text-anchor="middle">会话中断后由组件内部重建，上层无需重新走一遍打开流程</text>
+  <path d="M536 202 V234" fill="none" stroke="#7f9a8c" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arg)"/>
+</svg>
+
+      <figcaption>EasyRTSPClient 调用流程与断线重连示意</figcaption>
+    </figure>
+
+    <h3 class="tbl-title" style="margin-top:34px">取流过程中的几个关键点</h3>
+    <div class="grid g3">
+      <div class="card"><h3><span class="num">1</span>信令交互</h3><p>组件按 RTSP 规范完成 OPTIONS、DESCRIBE、SETUP、PLAY 四步交互，解析 SDP 得到媒体描述与传输参数。</p></div>
+      <div class="card"><h3><span class="num">2</span>传输模式</h3><p>RTP 可走 TCP 或 UDP：TCP 穿透性好、不丢包，UDP 延时更低，可按现场网络情况选择。</p></div>
+      <div class="card"><h3><span class="num">3</span>解复用与重组</h3><p>从 RTP 包中还原出音视频帧，处理丢包与乱序，输出可直接解码或保存的 ES 裸数据。</p></div>
+      <div class="card"><h3><span class="num">4</span>参数集补齐</h3><p>关键帧回调时会把参数集一起给出：H.264 为 SPS + PPS + I 帧，H.265 为 VPS + SPS + PPS + I 帧。</p></div>
+      <div class="card"><h3><span class="num">5</span>时间戳与帧类型</h3><p>每帧附带时间戳与 I / P / B 帧标识，上层做音视频同步、录像或转推时可直接使用。</p></div>
+      <div class="card"><h3><span class="num">6</span>重连与释放</h3><p>会话中断时由组件内部自动重建；停止取流后释放对象与缓冲区，上层不用自己管理内存。</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="scenes" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>应用场景</h2>
+      <p>EasyRTSPClient 已经应用在 RTSP 播放器与行业视频接入网关等多款产品中，适用于各种安防直播、行业直播与专业设备互联网直播场景。</p>
+    </div>
+    <div class="grid g2">
+      <div class="card sc"><h3><svg class="sc-ico b" viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M12 2.6l9.6 4.7-9.6 4.7-9.6-4.7z"/><path class="s1" d="M3.2 12.4l8.8 4.4 8.8-4.4M3.2 16.8l8.8 4.4 8.8-4.4"/></svg>播放器与接入网关的取流内核</h3><p>作为 RTSP 播放器 EasyPlayer-RTSP 与行业视频接入网关 EasyRTSPLive 的取流层，直接承接设备侧的流接入工作。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="2.2" y="6.6" width="13.6" height="10.8" rx="2.4"/><path class="i1" d="M16.4 10.8l5.4-3.2v8.8l-5.4-3.2z"/><circle class="w" cx="9" cy="12" r="2.9"/></svg>安防平台设备接入</h3><p>把各品牌 IPC、NVR 的 RTSP 流统一取到平台侧，屏蔽厂家私有字段差异，减少逐个设备适配的成本。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico b" viewBox="0 0 24 24" aria-hidden="true"><circle class="i1" cx="10.2" cy="10.2" r="7.4"/><circle class="w" cx="10.2" cy="10.2" r="3.4"/><path class="s1" d="M15.6 15.6l5.4 5.4"/></svg>现场问题排查</h3><p>运维人员用工具版拉一路流，看信令、看帧类型、看时间戳、存裸数据，快速判断问题出在设备、网络还是上层应用。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M12 2.4l5.6 5.8h-3.5v7.4H9.9V8.2H6.4z"/><path class="s1" d="M3.4 15.2v3.6a2 2 0 0 0 2 2h13.2a2 2 0 0 0 2-2v-3.6"/></svg>转推与录像</h3><p>取到的 ES 数据可以直接喂给推流组件转推到第三方平台，也可以落盘成 MP4、TS、PS 等录像文件。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico b" viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="2.4" y="2.4" width="19.2" height="19.2" rx="4.8"/><path class="w" d="M12 5.4l1.8 4.4 4.4 1.8-4.4 1.8L12 17.8l-1.8-4.4-4.4-1.8 4.4-1.8z"/></svg>AI 智能分析</h3><p>对实时流做抽帧处理，把帧数据交给算法模块做检测、识别等分析，组件负责稳定取流与断线恢复。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="6" y="6" width="12" height="12" rx="2.2"/><rect class="w" x="9.6" y="9.6" width="4.8" height="4.8" rx="1"/><path class="s1" d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>嵌入式与边缘设备</h3><p>提供海思等多款 ARM 芯片的预编译库，可直接集成到摄像机、边缘盒子等嵌入式设备中。</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="spec" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>技术规格</h2>
+      <p>组件以原生 C / C++ 实现，各平台提供预编译库与完整源码，可直接集成或二次开发。</p>
+    </div>
+    <div class="kv">
+      <div><span>开发语言</span><b>C / C++ 原生实现</b></div>
+      <div><span>支持协议</span><b>RTSP（RTP over TCP / UDP）</b></div>
+      <div><span>网络环境</span><b>IPv4 / IPv6 双栈</b></div>
+      <div><span>视频编码</span><b>H.264 / H.265 / MJPEG / MPEG4</b></div>
+      <div><span>音频编码</span><b>AAC / G711A / G711U / G726</b></div>
+      <div><span>帧类型标识</span><b>I 帧 / P 帧 / B 帧 / JPEG 帧</b></div>
+      <div><span>回调数据</span><b>视频帧、音频帧、事件帧、RTP 帧、SDP 帧、媒体类型数据</b></div>
+      <div><span>关键帧结构</span><b>H.264：SPS + PPS + I 帧；H.265：VPS + SPS + PPS + I 帧</b></div>
+      <div><span>容错能力</span><b>断线自动重连</b></div>
+      <div><span>内存管理</span><b>组件内部申请与释放，上层无需管理</b></div>
+      <div><span>交付形态</span><b>各平台预编译库 + 完整源码 + 命令行工具版</b></div>
+      <div><span>编译环境</span><b>Windows：Visual Studio；Linux：Buildit 脚本</b></div>
+    </div>
+
+    <h3 class="tbl-title" style="margin-top:30px">预编译库支持平台</h3>
+    <div class="tbl-scroll">
+    <table>
+      <thead><tr><th style="width:150px">平台</th><th style="width:230px">芯片 / 架构</th><th>库目录位置</th></tr></thead>
+      <tbody>
+        <tr><td>Windows</td><td>x86</td><td class="mono">./Lib/</td></tr>
+        <tr><td>Windows</td><td>x64</td><td class="mono">./Lib/x64/</td></tr>
+        <tr><td>Linux</td><td>x86</td><td class="mono">./Lib/</td></tr>
+        <tr><td>Linux</td><td>x64</td><td class="mono">./Lib/x64/</td></tr>
+        <tr><td>海思 ARM</td><td>arm-hisiv100-linux</td><td class="mono">./Lib/hisiv100/</td></tr>
+        <tr><td>海思 ARM</td><td>arm-hisiv200-linux</td><td class="mono">./Lib/hisiv200/</td></tr>
+        <tr><td>海思 ARM</td><td>arm-hisiv300-linux</td><td class="mono">./Lib/hisiv300/</td></tr>
+        <tr><td>海思 ARM</td><td>arm-hisiv400-linux</td><td class="mono">./Lib/hisiv400/</td></tr>
+        <tr><td>海思 ARM</td><td>arm-hisiv500-linux</td><td class="mono">./Lib/hisiv500/</td></tr>
+        <tr><td>海思 ARM</td><td>arm-hisiv600-linux</td><td class="mono">./Lib/hisiv600/</td></tr>
+        <tr><td>Android</td><td>arm / arm64 / x86 / x86_64 / mips / mips_64</td><td class="mono">Android 目录</td></tr>
+        <tr><td>iOS</td><td>arm64 等</td><td class="mono">iOS 目录</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="tbl-note">更多平台版本可联系社区获取；各平台均提供源码，可按需自行交叉编译。</p>
+  </div>
+</section>
+
+
+<section id="download" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>体验与下载</h2>
+      <p>需要集成，从源码仓库取对应平台的库与示例工程。</p>
+    </div>
+    <div class="tries">
+      <div class="try">
+        <h3>源码与各平台库</h3>
+        <p>仓库内提供完整源码、各平台预编译库与示例工程，Windows 用 Visual Studio 编译，Linux 执行构建脚本。</p>
+        <a href="https://github.com/EasyDarwin/EasyRTSPClient" target="_blank" rel="noopener">Github <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <div class="note info">
+      <b>开源与授权</b>
+      <p>EasyRTSPClient 源码公开，支持自建与私有化部署；用于商业用途需获得授权，授权与技术支持可通过社区联系方式进一步咨询。</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-contact" id="contact">
+      <div class="fc-about">
+        <img class="foot-logo" src="resource/img/logo-alpha.png" alt="EasyDarwin">
+        <p>EasyDarwin 是个社区，本着为社会创造价值的理念，从流媒体音视频的行业角度出发，能干多少就干多少！为大家提供丰富的行业产品聚合，让大家在纷繁复杂的行业产品中，能选择到属于自己的高性价比的产品和内容。</p>
+        <p>为帮助用户更高效地解决技术需求与问题，EasyDarwin 推出线下快速响应服务，通过面对面支持，大幅提升问题解决效率。</p>
+        <button class="fc-more" id="svcMore" type="button">了解线下服务详情 <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="fc-contact">
+        <h4>联系我们</h4>
+        <ul class="fc-list">
+          <li><span>开发资料</span><div><a href="https://github.com/EasyDarwin" target="_blank" rel="noopener">Github</a><small>源码、Issue 与 Release</small></div></li>
+          <li><span>视频教程</span><div><a href="https://space.bilibili.com/3546839548692857" target="_blank" rel="noopener">B站</a><small>EasyDarwin 官方账号</small></div></li>
+          <li><span>合作咨询</span><div>188-5511-5353<small>Tel &amp; WeChat</small></div></li>
+          <li><span>社区服务</span><div>安徽合肥高新区<small>线下快速响应技术支持</small></div></li>
+        </ul>
+      </div>
+      <div class="fc-qr">
+        <figure><img src="resource/img/contact/wechat-mp.jpg" alt="EasyDarwin 微信公众号二维码" loading="lazy"><figcaption>微信公众号</figcaption></figure>
+        <figure><img src="resource/img/contact/wechat-channels.png" alt="EasyDarwin 微信视频号二维码" loading="lazy"><figcaption>微信视频号</figcaption></figure>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Copyright © 2026 EasyDarwin · 皖ICP备14018369号</span>
+      <span><a href="https://www.easydarwin.org/p/aboutus.html" target="_blank" rel="noopener">关于我们</a>　·　<a href="https://www.easydarwin.org/p/agreement.html" target="_blank" rel="noopener">用户协议</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== Service modal ===== -->
+<div class="modal" id="svcModal" role="dialog" aria-modal="true" aria-labelledby="svcTitle">
+  <div class="modal-panel">
+    <button class="modal-close" type="button" aria-label="关闭">×</button>
+    <span class="eyebrow">On-site Service</span>
+    <h3 id="svcTitle">线下快速响应服务</h3>
+    <p class="modal-lead">为帮助用户更高效地解决技术需求与问题，EasyDarwin 推出线下快速响应服务，通过面对面支持，大幅提升问题解决效率。具体服务模式如下：</p>
+    <div class="svc-grid">
+      <div class="svc-card">
+        <span class="svc-tag">方式一</span>
+        <h4>需求方前往 EasyDarwin 团队所在地<br>（安徽合肥高新区）</h4>
+        <dl>
+          <div><dt>技术服务费</dt><dd><b>¥2000</b> 元 / 人 / 天</dd></div>
+          <div><dt>服务内容</dt><dd>安排专职人员全程接待，进行需求对接与调试支持</dd></div>
+          <div><dt>食宿安排</dt><dd>需求方人员的食宿费用由 EasyDarwin 团队承担</dd></div>
+        </dl>
+      </div>
+      <div class="svc-card">
+        <span class="svc-tag">方式二</span>
+        <h4>EasyDarwin 团队前往需求方所在地<br>（中国任意一 / 二 / 三线城市）</h4>
+        <dl>
+          <div><dt>技术服务费</dt><dd><b>¥2500</b> 元 / 人 / 天</dd></div>
+          <div><dt>服务内容</dt><dd>派遣专职人员赴需求方现场进行技术支持与调试</dd></div>
+          <div><dt>差旅食宿</dt><dd>EasyDarwin 团队差旅及食宿费用自理</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="modal-foot">如有需要，欢迎联系进一步沟通具体安排。<br><b>188-5511-5353</b>（Tel &amp; WeChat）</div>
+  </div>
+</div>
+
+
+
+<script>
+/* ============ Header / menu ============ */
+const header = document.getElementById('header');
+const navLinks = document.getElementById('navLinks');
+const toggle = document.getElementById('menuToggle');
+window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 60), {passive:true});
+toggle.addEventListener('click', () => { toggle.classList.toggle('open'); navLinks.classList.toggle('open'); });
+navLinks.addEventListener('click', e => { if (e.target.tagName === 'A') { toggle.classList.remove('open'); navLinks.classList.remove('open'); } });
+
+/* ============ Sub nav scroll spy ============ */
+const subLinks = document.querySelectorAll('.subnav a');
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) subLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+  });
+}, {rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('.psec[id]').forEach(s => spy.observe(s));
+
+/* ============ Service modal ============ */
+const svcModal = document.getElementById('svcModal');
+document.getElementById('svcMore').addEventListener('click', () => svcModal.classList.add('open'));
+svcModal.addEventListener('click', e => {
+  if (e.target === svcModal || e.target.closest('.modal-close')) svcModal.classList.remove('open');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') svcModal.classList.remove('open'); });
+
+/* ============ Reveal ============ */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); ro.unobserve(en.target); } });
+}, {threshold:.08, rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ============ 代码复制 ============ */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const el = document.getElementById(btn.getAttribute('data-target'));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(el.innerText).then(() => {
+        btn.textContent = '已复制';
+        setTimeout(() => { btn.textContent = '复制'; }, 1500);
+      });
+    }
+  });
+});
+
+/* ============ 视频教程 ============ */
+document.querySelectorAll('.vid-player').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const src = btn.getAttribute('data-src');
+    if (!src) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = src;
+    iframe.title = btn.getAttribute('aria-label') || '视频播放';
+    iframe.setAttribute('allowfullscreen', 'allowfullscreen');
+    iframe.setAttribute('scrolling', 'no');
+    iframe.setAttribute('frameborder', '0');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    const frame = document.createElement('div');
+    frame.className = 'vid-frame';
+    frame.appendChild(iframe);
+    btn.replaceWith(frame);
+  });
+});
+</script>
+</body>
+</html>

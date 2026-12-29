@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyNTS - 内网穿透 / 端口映射 / 远程运维上云网关｜EasyDarwin</title>
+<meta name="description" content="EasyNTS 上云网关：把内网服务发布到外网，现场主机不需要公网 IP，也不用改路由器端口映射。支持 TCP / UDP 单端口与端口段映射、域名解析，可穿透 Web、SSH、Telnet、RTSP 等任意端口，并能在浏览器里远程运维现场主机、管理文件。">
+<meta name="keywords" content="EasyNTS,内网穿透,端口映射,上云网关,远程运维,摄像头外网访问,RTSP端口映射,没有公网IP,TCP穿透,UDP穿透,端口段映射,域名解析,frp替代,SSH,EasyDarwin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EasyDarwin 开源社区">
+<meta property="og:title" content="EasyNTS - 内网穿透 / 端口映射 / 远程运维上云网关｜EasyDarwin">
+<meta property="og:description" content="EasyNTS 上云网关：把内网服务发布到外网，现场主机不需要公网 IP，也不用改路由器端口映射。支持 TCP / UDP 单端口与端口段映射、域名解析，可穿透 Web、SSH、Telnet、RTSP 等任意端口，并能在浏览器里远程运维现场主机、管理文件。">
+<link rel="icon" href="favicon.ico">
+<style>
+/* ============ Design tokens ============ */
+:root{
+  --green:#12b76a;
+  --green-bright:#2ce6a0;
+  --green-soft:#e8f8f0;
+  --ink:#0b1a15;
+  --ink-2:#142821;
+  --paper:#ffffff;
+  --mist:#f5f8f6;
+  --line:#e2ebe6;
+  --muted:#63776d;
+  --dark:#071a13;
+  --dark-2:#0c241b;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 14px 44px rgba(8,40,28,.075);
+  --shadow-lg:0 26px 70px rgba(8,40,28,.14);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Inter,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none}
+.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
+.mono{font-family:var(--mono)}
+.section{padding:60px 0 84px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--green);border-radius:2px}
+h1,h2,h3,h4{margin:0;line-height:1.22;letter-spacing:-.025em;font-weight:750}
+.sec-title{font-size:clamp(30px,3.6vw,46px);margin:20px 0 16px}
+.sec-sub{color:var(--muted);font-size:17px;max-width:720px;margin:0;line-height:1.85}
+.sec-head{margin-bottom:52px}
+.center{text-align:center}
+.center .sec-sub{margin-inline:auto}
+.center .eyebrow::before{display:none}
+
+/* ============ Header ============ */
+header{position:fixed;inset:0 0 auto;z-index:100;color:var(--ink);background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid rgba(11,26,21,.06);transition:background .3s,box-shadow .3s,border-color .3s}
+header.scrolled{background:rgba(255,255,255,.94);border-bottom-color:var(--line);box-shadow:0 6px 26px rgba(8,40,28,.06)}
+.nav{height:72px;display:flex;align-items:center;gap:34px}
+.brand{display:flex;align-items:center;flex-shrink:0}
+.brand img{height:46px;width:auto}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links a{padding:9px 15px;border-radius:9px;font-size:15px;font-weight:600;color:var(--ink);opacity:.7;transition:opacity .2s,background .2s,color .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;background:var(--green-soft);color:var(--green)}
+.nav-cta{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.gh-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:650;color:var(--ink);background:#fff;transition:.2s}
+.gh-btn:hover{background:var(--mist);border-color:#cfe0d6}
+.gh-btn svg{width:16px;height:16px;fill:currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 22px;border-radius:11px;font-size:14.5px;font-weight:700;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 10px 26px rgba(18,183,106,.28)}
+.btn-primary:hover{background:#0da75e;box-shadow:0 14px 32px rgba(18,183,106,.38)}
+.btn-ghost{border:1px solid #cfe0d6;color:var(--ink);background:rgba(255,255,255,.75)}
+.btn-ghost:hover{background:#fff;border-color:var(--green);color:var(--green)}
+.btn-light{background:#fff;color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.btn-outline{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn-outline:hover{border-color:var(--green);color:var(--green)}
+.menu-toggle{display:none;width:40px;height:40px;border-radius:10px;align-items:center;justify-content:center;color:inherit}
+.menu-toggle span{display:block;width:20px;height:2px;background:currentColor;position:relative;transition:.25s}
+.menu-toggle span::before,.menu-toggle span::after{content:"";position:absolute;left:0;width:20px;height:2px;background:currentColor;transition:.25s}
+.menu-toggle span::before{top:-6px}.menu-toggle span::after{top:6px}
+.menu-toggle.open span{background:transparent}
+.menu-toggle.open span::before{top:0;transform:rotate(45deg)}
+.menu-toggle.open span::after{top:0;transform:rotate(-45deg)}
+
+/* ============ Hero ============ */
+.hero{position:relative;background:linear-gradient(180deg,#e9f7f0 0%,#f4fbf7 55%,#fff 100%);color:var(--ink);padding:136px 0 72px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(820px 460px at 82% 6%,rgba(44,200,140,.2),transparent 68%),radial-gradient(640px 420px at 4% 88%,rgba(60,170,215,.11),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 92%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:min(1280px,calc(100% - 48px))}
+.banner-head{text-align:center;padding-bottom:56px}
+.banner-head .eyebrow::before{display:none}
+.banner-head .eyebrow{font-size:13px;letter-spacing:.18em}
+.hero h1{font-size:clamp(34px,4.6vw,66px);line-height:1.2;margin:22px 0 0;color:var(--ink);letter-spacing:-.015em}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#0d9e5c,#0aa983 55%,#0b86c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ============ Three-end chain (inside banner) ============ */
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:22px}
+.chain-step{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:24px;padding:42px 44px 38px;display:flex;flex-direction:column;gap:14px;box-shadow:0 6px 22px rgba(8,40,28,.05);transition:border-color .25s,box-shadow .25s,transform .25s}
+.chain-step:hover{border-color:rgba(18,183,106,.4);box-shadow:0 12px 30px rgba(8,40,28,.09);transform:translateY(-2px)}
+.chain-head{display:flex;align-items:center;gap:14px}
+.chain-num{font:700 13px var(--mono);color:var(--green);background:var(--green-soft);border-radius:7px;padding:5px 11px;letter-spacing:.05em}
+.chain-step h3{font-size:29px;margin:0;letter-spacing:-.01em;color:var(--ink)}
+.chain-step p{margin:0;font-size:18px;line-height:1.8;color:var(--muted)}
+.chain-parts{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:14px}
+.chain-parts a{display:block;font:600 14px var(--mono);padding:9px 16px;border-radius:8px;background:var(--mist);border:1px solid var(--line);color:#3c5648;transition:.2s}
+.chain-parts a:hover{background:var(--green-soft);border-color:rgba(18,183,106,.4);color:var(--green)}
+.chain-link{position:relative;display:flex;align-items:center;justify-content:center;min-width:124px}
+.chain-link::before{content:"";position:absolute;left:-22px;right:-22px;top:50%;border-top:1.5px dashed rgba(18,183,106,.42)}
+.chain-proto{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px;border-radius:14px;background:#f3fbf7;border:1px dashed rgba(18,183,106,.32)}
+.chain-proto span{font:700 13px var(--mono);letter-spacing:.02em;color:#0b8b52;background:rgba(18,183,106,.1);border:1px solid rgba(18,183,106,.28);border-radius:999px;padding:4px 12px;white-space:nowrap}
+
+/* ============ Products ============ */
+.products{background:var(--mist)}
+.products-head{display:flex;align-items:center;justify-content:space-between;gap:22px 44px;flex-wrap:wrap;margin-bottom:40px}
+.products-head .sec-head{margin-bottom:0;flex:1 1 400px;min-width:0}
+.products-head .sec-title{margin-bottom:0}
+.products-head .tabs{margin-bottom:0;flex:0 0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:34px}
+.tab{padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:650;color:var(--muted);transition:.2s}
+.tab:hover{border-color:var(--green);color:var(--green)}
+.tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 20px rgba(18,183,106,.24)}
+.tab .cnt{font:600 12px var(--mono);opacity:.6;margin-left:6px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(8,40,28,.025);transition:transform .3s,box-shadow .3s,border-color .3s}
+.pcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:rgba(18,183,106,.35)}
+.pcard-thumb{position:relative;display:block;aspect-ratio:16/10;background:#f0f4f2;overflow:hidden;cursor:pointer}
+.pcard-thumb img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.pcard:hover .pcard-thumb img{transform:scale(1.055)}
+.pcard-art{--a:#12b76a;--a-bg1:#eaf9f1;--a-bg2:#d7f2e4;width:100%;height:100%;padding:10px;background:radial-gradient(circle at 50% 20%,var(--a-bg1),var(--a-bg2) 78%);position:relative;overflow:hidden}
+.pcard-art.g-server{--a:#2f7de1;--a-bg1:#eef6ff;--a-bg2:#dbeaff}
+.pcard-art.g-client{--a:#8b5cf6;--a-bg1:#f7f2ff;--a-bg2:#e9defd}
+.pcard-art::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.035) 1px,transparent 1px);background-size:34px 34px}
+.pcard-art img{position:relative;display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid rgba(11,26,21,.08);box-shadow:0 6px 18px rgba(8,40,28,.12)}
+.pcard:hover .pcard-art img{transform:scale(1.04)}
+.pcard-body{padding:22px;flex:1}
+.pcard-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.pcard-head h3{font-size:20px;letter-spacing:-.02em}
+.tag{font:650 11.5px var(--mono);padding:4px 9px;border-radius:6px;letter-spacing:.02em}
+.tag-device{background:#e8f4ff;color:#1769b0}
+.tag-server{background:#e8f8f0;color:#0b8b52}
+.tag-client{background:#f3ecff;color:#7248c4}
+.pcard-desc{color:var(--muted);font-size:14.5px;line-height:1.8;margin:0 0 16px;min-height:78px}
+.pcard-tech{display:flex;flex-wrap:wrap;gap:6px}
+.pcard-tech span{font:600 11.5px var(--mono);padding:5px 8px;border-radius:5px;background:var(--mist);color:#6c8177;border:1px solid var(--line)}
+.pcard-tech .tech-type{font-weight:800;font-size:12px;letter-spacing:.01em;color:var(--ink);background:var(--green-soft);border-color:rgba(18,183,106,.3)}
+.pcard.hide{display:none}
+
+/* ============ Toolbox ============ */
+.toolbox{background:#fff}
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tool{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:#fff;transition:.25s}
+.tool:hover{box-shadow:var(--shadow);transform:translateY(-3px);border-color:rgba(18,183,106,.3)}
+.tool .t-thumb{display:block;aspect-ratio:16/9;background:var(--mist);overflow:hidden}
+.tool .t-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.tool:hover .t-thumb img{transform:scale(1.04)}
+.tool .t-body{padding:16px 17px}
+.tool .t-body h4{font-size:16px;margin-bottom:7px}
+.tool .t-body h4 a{color:inherit}
+.tool .t-body h4 a:hover{color:var(--green)}
+.tool .t-body p{font-size:13.5px;color:var(--muted);line-height:1.7;margin:0}
+
+/* ============ Footer ============ */
+footer{background:var(--mist);color:var(--muted);padding:56px 0 0;border-top:1px solid var(--line)}
+.foot-contact{display:flex;align-items:center;justify-content:space-between;gap:0;padding-bottom:52px}
+.fc-about{flex:0 1 auto;width:46.8%;max-width:none;margin:0;transform:translateY(-10px)}
+.fc-contact{flex:0 0 auto}
+.fc-about .foot-logo{display:block;height:104px;width:auto;margin:0 auto 30px}
+.fc-about h4,.fc-contact h4{font-size:18px;color:var(--ink);margin-bottom:18px;letter-spacing:-.01em}
+.fc-about p{font-size:14.5px;line-height:1.95;margin:0 0 14px;color:#5c7266}
+.fc-more{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:0;border:0;background:none;cursor:pointer;font:700 14px/1.6 inherit;color:var(--green);transition:gap .2s}
+.fc-more:hover{gap:9px}
+.fc-list{display:grid;gap:13px;margin:0;padding:0;list-style:none}
+.fc-list li{display:flex;gap:14px;font-size:14.5px;line-height:1.7}
+.fc-list li>span{flex:0 0 68px;color:#84988c}
+.fc-list li>div{color:var(--ink);font-weight:600}
+.fc-list a{color:var(--ink);font-weight:600;transition:color .2s}
+.fc-list a:hover{color:var(--green)}
+.fc-list small{display:block;font-weight:500;color:#7e9287;font-size:13px;margin-top:1px}
+.fc-qr{display:flex;gap:26px;justify-content:center}
+.fc-qr figure{margin:0;text-align:center}
+.fc-qr img{display:block;width:122px;height:122px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px}
+.fc-qr figcaption{margin-top:12px;font-size:14px;color:#5c7266}
+.foot-bottom{border-top:1px solid var(--line);padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#7e9287}
+.foot-bottom a:hover{color:var(--green)}
+
+/* ============ Service modal ============ */
+.modal{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(11,26,21,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.modal-panel{position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:34px 36px 30px}
+.modal-close{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:.2s}
+.modal-close:hover{background:var(--green-soft);border-color:var(--green);color:var(--green);transform:rotate(90deg)}
+.modal-panel h3{font-size:24px;margin:14px 0 12px}
+.modal-lead{color:var(--muted);font-size:15px;line-height:1.85;margin:0 0 24px}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.svc-card{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--mist);padding:22px 22px 20px}
+.svc-tag{display:inline-block;font:700 12px var(--mono);letter-spacing:.06em;color:var(--green);background:#fff;border:1px solid rgba(18,183,106,.25);border-radius:6px;padding:3px 8px}
+.svc-card h4{font-size:16px;line-height:1.55;margin:12px 0 16px;letter-spacing:-.01em}
+.svc-card dl{margin:0;display:grid;gap:12px}
+.svc-card dt{font-size:13px;color:#84988c;margin-bottom:2px}
+.svc-card dd{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink)}
+.svc-card dd b{color:var(--green);font-size:16px}
+.modal-foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.85;color:var(--muted)}
+.modal-foot b{color:var(--ink)}
+
+
+/* ============ Reveal ============ */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+/* ============ Responsive ============ */
+@media (max-width:1080px){
+  .nav-links{gap:0}.nav-links a{padding:9px 10px;font-size:14px}
+  .chain-link{min-width:112px}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .tool-grid{grid-template-columns:repeat(2,1fr)}
+  .fc-about{width:46%}
+  .fc-qr{gap:18px}
+  .fc-qr img{width:104px;height:104px}
+}
+@media (max-width:860px){
+  .section{padding:48px 0 64px}
+  .nav-links{position:absolute;top:72px;left:0;right:0;display:none;flex-direction:column;align-items:stretch;gap:2px;padding:14px 24px 20px;background:rgba(255,255,255,.98);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(8,40,28,.08)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 14px;font-size:15px}
+  .menu-toggle{display:flex;margin-left:auto}
+  .gh-btn{display:none}
+  .hero{padding:114px 0 50px}
+  .banner-head{padding-bottom:38px}
+  .products-head{margin-bottom:30px}
+  .chain{grid-template-columns:1fr;gap:0}
+  .chain-link{padding:18px 0;min-width:0}
+  .chain-link::before{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:1.5px dashed rgba(18,183,106,.42)}
+  .chain-proto{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%;padding:10px}
+  .foot-contact{flex-direction:column;align-items:flex-start;gap:36px}
+  .fc-about{width:100%;transform:none}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 32px)}
+  .hero h1{font-size:29px;margin-top:14px}
+  .chain-step{padding:24px 22px 22px}
+  .chain-step h3{font-size:21px}
+  .chain-step p{font-size:15px}
+  .chain-parts a{font-size:12.5px;padding:5px 11px}
+  .pgrid,.tool-grid{grid-template-columns:1fr}
+  .pcard-desc{min-height:0}
+  .fc-qr{gap:18px}
+  .fc-qr img{width:108px;height:108px}
+  .fc-list li>span{flex-basis:62px}
+  .svc-grid{grid-template-columns:1fr}
+  .modal{padding:16px}
+  .modal-panel{padding:28px 22px 24px}
+  .modal-panel h3{font-size:21px}
+  .sec-head{margin-bottom:34px}
+}
+</style>
+<style>
+/* ============ Product page ============ */
+html{scroll-padding-top:132px}
+.phero{position:relative;background:linear-gradient(180deg,#e9f7f0 0%,#f4fbf7 55%,#fff 100%);padding:100px 0 28px;overflow:hidden}
+.phero::before{content:"";position:absolute;inset:0;background:radial-gradient(820px 460px at 84% 4%,rgba(44,200,140,.2),transparent 68%),radial-gradient(640px 420px at 4% 90%,rgba(60,170,215,.11),transparent 70%);pointer-events:none}
+.phero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 92%);pointer-events:none}
+.phero .wrap{position:relative;z-index:2}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:22px}
+.crumb a{color:var(--muted);transition:color .2s}
+.crumb a:hover{color:var(--green)}
+.crumb i{font-style:normal;color:#a9bab1}
+.ptitle{margin:0 0 20px;font-size:clamp(24px,2.5vw,30px);line-height:1.4;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.ptitle span{font-weight:500;color:var(--muted);font-size:.86em}
+.psummary{margin:0;padding:22px 26px 20px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.psummary ul{margin:0;padding-left:20px}
+.psummary li{font-size:15.5px;line-height:1.9;color:var(--muted);margin:0 0 4px}
+.psummary li b{color:var(--ink);font-weight:600}
+.psummary li a{color:var(--green);font-weight:600}
+@media (max-width:600px){.psummary{padding:18px 16px 16px}.psummary li{font-size:14.5px;line-height:1.85}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.pcta{display:flex;gap:12px;flex-wrap:wrap}
+.pcta .btn{padding:12px 22px;font-size:15px}
+.cta-hint{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.cta-hint a{color:var(--green);font-weight:600}
+
+/* 二级锚点导航 */
+.subnav{position:sticky;top:72px;z-index:90;background:rgba(255,255,255,.92);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+.subnav .wrap{display:flex;align-items:center;gap:4px;height:52px;overflow-x:auto;scrollbar-width:none}
+.subnav .wrap::-webkit-scrollbar{display:none}
+.subnav a{flex:0 0 auto;padding:7px 14px;border-radius:9px;font-size:14.5px;font-weight:600;color:var(--muted);transition:.2s}
+.subnav a:hover,.subnav a.active{background:var(--green-soft);color:var(--green)}
+
+/* 通用版块 */
+.psec{padding:64px 0}
+.psec.alt{background:var(--mist);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.psec .sec-head{margin-bottom:30px}
+.psec .sec-head h2{font-size:clamp(24px,2.6vw,34px);margin:0 0 12px;letter-spacing:-.02em}
+.psec .sec-title{font-size:clamp(24px,2.6vw,34px);margin:0 0 10px}
+.psec .sec-head p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.85;max-width:880px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:22px 24px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.card h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.85}
+.card p + p{margin-top:8px}
+/* 应用场景：图标卡 */
+.card.sc{padding:22px 24px}
+.card.sc h3{gap:9px;margin:0 0 10px}
+.sc-ico{display:block;width:24px;height:24px;flex:none;color:var(--green)}
+.sc-ico.b{color:#2f7de1}
+.sc-ico .i1{fill:currentColor}
+.sc-ico .i2{fill:currentColor;opacity:.52}
+.sc-ico .w{fill:#fff}
+.sc-ico .s1{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sc-ico .sw{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{width:28px;height:28px;flex:none;border-radius:8px;background:var(--green-soft);color:#0c7a4a;font:700 13px var(--mono);display:grid;place-items:center}
+.mtag{font:700 11.5px var(--mono);color:#b45309;background:#fdf0e1;border:1px solid #f6d9b8;padding:3px 9px;border-radius:999px}
+ul.tight{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.85}
+ul.tight li{margin:4px 0}
+ul.tight b{color:var(--ink)}
+code{font-family:var(--mono);font-size:.9em;background:var(--mist);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:#142821}
+
+/* 图框 */
+.figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 2px 8px rgba(8,40,28,.025);overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:860px}
+.figure img.flow-img{display:block;width:100%;max-width:1081px;height:auto;margin:0 auto;border-radius:10px}
+.figure figcaption{margin-top:14px;font-size:13.5px;color:var(--muted);text-align:center}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.75}
+th{background:var(--mist);font-size:13.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:var(--mono);font-size:13.5px;white-space:nowrap;color:#142821}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff}
+.pill.o{color:#b45309;background:#fdf0e1;border-color:#f6d9b8}
+.tbl-title{font-size:17px;margin:0 0 12px}
+.tbl-note{font-size:13.5px;color:var(--muted);margin:12px 0 0;line-height:1.8}
+
+/* 代码 */
+.code-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid #1e293b;background:#0f172a}
+.code-head{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#1e293b;color:#cbd5e1;font-size:13px}
+.code-head .dot{width:9px;height:9px;border-radius:50%;background:#475569}
+.code-head .title{margin-left:6px;font-family:var(--mono)}
+.copy{margin-left:auto;background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:7px;font-size:12.5px;padding:4px 12px;cursor:pointer;transition:.2s}
+.copy:hover{background:#475569}
+pre{margin:0;padding:18px 20px;overflow-x:auto;color:#e2e8f0;font-size:13.5px;line-height:1.7;font-family:var(--mono)}
+pre code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
+.k{color:#7dd3fc}.s{color:#fca5a5}.c{color:#94a3b8;font-style:italic}.f{color:#fcd34d}.n{color:#86efac}
+
+/* 提示条 */
+.note{display:flex;gap:14px;align-items:flex-start;border:1px solid #f6d9b8;background:#fdf0e1;border-radius:var(--radius-sm);padding:16px 18px;margin-top:18px}
+.note.info{border-color:#bfe3d0;background:var(--green-soft)}
+.note b{color:#b45309;flex:none;white-space:nowrap;font-size:14.5px}
+.note.info b{color:#0c7a4a}
+.note p{margin:0;font-size:14.5px;line-height:1.85;color:var(--muted)}
+
+/* 缓冲区估算器 */
+.calc{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;margin-top:16px}
+.field{margin-bottom:16px}
+.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:7px}
+.field label b{color:var(--ink);font-family:var(--mono)}
+.field input[type=range]{width:100%;accent-color:var(--green)}
+.result{background:var(--mist);border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px}
+.result .row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line)}
+.result .row:last-of-type{border-bottom:none}
+.result .row span{color:var(--muted);font-size:14px}
+.result .row b{font-size:20px;color:#0c7a4a;font-variant-numeric:tabular-nums}
+.gauge{height:10px;border-radius:999px;background:#e2ebe6;overflow:hidden;margin:12px 0 6px}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,#5fe0a6,var(--green));border-radius:999px}
+.gauge-hint{font-size:13px;color:var(--muted)}
+
+/* 键值列表 */
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 24px;font-size:14.5px}
+.kv div{display:flex;gap:12px;border-bottom:1px dashed var(--line);padding:9px 0}
+.kv span{color:var(--muted);min-width:104px;flex:none}
+.kv b{font-weight:600}
+
+/* 链接卡 */
+.link-card a{color:var(--green);font-weight:600;word-break:break-all}
+
+@media (max-width:1080px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .calc{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .phero{padding:92px 0 22px}
+  .psec{padding:48px 0}
+  .g2,.g3{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .g2,.g3,.g4,.kv{grid-template-columns:1fr}
+  .figure{padding:14px}
+}
+
+/* ============ EasyNTS page ============ */
+.shot{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.shot figcaption{margin-top:12px;font-size:14px;line-height:1.85;color:var(--muted)}
+.shot figcaption b{color:var(--ink)}
+.shots-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+/* 官方结构图：按原图比例居中，不拉伸 */
+.shot.arch img{max-width:880px;margin:0 auto}
+.shot.arch{background:linear-gradient(180deg,#fff,var(--mist))}
+/* 视频讲解二维码 */
+.nts-qr{display:flex;align-items:center;gap:22px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:20px 24px;margin-top:26px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.nts-qr img{width:150px;height:auto;flex:none;border-radius:8px}
+.nts-qr b{display:block;font-size:16px;margin-bottom:6px}
+.nts-qr p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+/* 组成三卡 */
+.nts-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.nts-part{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:22px 22px 20px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.nts-part .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--green);background:rgba(18,183,106,.1);border-radius:999px;padding:4px 11px;margin-bottom:12px}
+.nts-part h3{margin:0 0 8px;font-size:17px;letter-spacing:-.01em}
+.nts-part p{margin:0;color:var(--muted);font-size:14px;line-height:1.85}
+.nts-part p + p{margin-top:8px}
+/* 穿透链路 */
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.flow li{flex:1 1 150px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;position:relative}
+.flow li b{display:block;font-size:14.5px;margin-bottom:4px}
+.flow li span{font-size:13px;color:var(--muted);line-height:1.7;display:block}
+.flow li+li::before{content:"→";position:absolute;left:-13px;top:50%;transform:translateY(-50%);color:var(--green);font-weight:700;font-size:15px}
+/* 步骤 */
+.nts-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.nts-step{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:20px 20px 18px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.nts-step .num{width:30px;height:30px;font-size:13.5px;margin-bottom:12px}
+.nts-step h3{margin:0 0 8px;font-size:16px;letter-spacing:-.01em}
+.nts-step p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+/* 表格横向滚动 */
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius-sm)}
+.tbl-scroll table{min-width:640px}
+/* 代码块间距 */
+.code-wrap + .tbl-title,.code-wrap + .tbl-scroll{margin-top:26px}
+@media (max-width:600px){
+  .subnav a{padding:7px 9px;font-size:13.5px}
+}
+@media (max-width:980px){
+  .nts-parts{grid-template-columns:1fr}
+  .nts-steps{grid-template-columns:1fr 1fr}
+  .shots-2{grid-template-columns:1fr}
+  .flow li+li::before{content:"↓";left:50%;top:-14px;transform:translateX(-50%)}
+  .nts-qr{flex-direction:column;text-align:center}
+}
+@media (max-width:600px){
+  .nts-steps{grid-template-columns:1fr}
+}
+</style>
+<script>
+var _hmt = _hmt || [];
+(function() {
+var hm = document.createElement("script");
+hm.src = "https://hm.baidu.com/hm.js?d2db72b1f8f07dc33e6ef40d91fb50d3";
+var s = document.getElementsByTagName("script")[0];
+s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header id="header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="EasyDarwin 首页"><img src="resource/img/logo-nav.png" alt="EasyDarwin"></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">首页</a>
+      <a href="index.html#products" class="active">产品</a>
+      <a href="index.html#toolbox">开源工具</a>
+      <a href="#contact">联系我们</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="gh-btn" href="https://github.com/EasyDarwin" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Github
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="打开菜单"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== Product hero ===== -->
+<section class="phero">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="index.html">首页</a><i>/</i><a href="index.html#products">产品</a><i>/</i><span>EasyNTS</span>
+    </nav>
+    <h1 class="ptitle">EasyNTS 上云网关<span>（内网穿透 · 端口映射 · 远程运维）</span></h1>
+    <div class="psummary">
+      <ul>
+        <li><b>功能概述：</b>把内网里的服务发布到外网。现场主机不需要公网 IP、不需要固定 IP，也不用改路由器端口映射，装一个客户端就能被外网访问。摄像头外网访问、远程调试现场设备这类需求，不需要向运营商申请公网地址。</li>
+        <li><b>能穿透什么：</b>TCP 穿透与 UDP 穿透任意端口（Web、SSH、Telnet、RTSP、数据库、自定义协议），支持单端口与端口段映射，另可给内网服务绑定域名。做 RTSP 端口映射后，摄像机画面就能在公网直接拉取。</li>
+        <li><b>远程运维：</b>浏览器里直接 SSH / Telnet / 远程指令登录现场主机，并管理现场主机上的文件（上传、下载、重命名、删除）。</li>
+        <li><b>支持平台：</b>服务端 Windows / Linux；客户端 Windows / Linux / Linux ARM</li>
+        <li><b>下载地址：</b><a href="https://www.easydarwin.com/?k=easynts" target="_blank" rel="noopener">官方下载 ↗</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Sub nav ===== -->
+<div class="subnav">
+  <div class="wrap">
+    <a href="#features" class="active">核心能力</a>
+    <a href="#arch">产品组成</a>
+    <a href="#topo">产品架构</a>
+    <a href="#ui">界面总览</a>
+    <a href="#usage">快速上手</a>
+    <a href="#scenes">应用场景</a>
+  </div>
+</div>
+
+
+<section id="features" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>核心能力</h2>
+      <p>现场没有公网 IP、端口不开放、系统权限不开放，是做远程交付时最常见的三道坎。EasyNTS 的做法是让现场主机主动连上来，把「从外面打进来」变成「从里面连出去」。相比自建 frp 一类方案，它把设备管理、隧道分配、域名解析与远程运维做进同一个后台，可以当作 frp 替代方案直接用。</p>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3><span class="num">1</span>不需要公网 IP</h3><p>客户端主动向服务端建立连接，穿透由服务端转发。只要现场主机能访问服务端，就不需要固定 IP，也不用动路由器。</p></div>
+      <div class="card"><h3><span class="num">2</span>TCP / UDP 端口映射</h3><p>内网地址写 <code>IP:Port</code> 即可发布，TCP 穿透与 UDP 穿透都支持；一次映射一段端口（<code>:20000-20100</code>）可以把多路服务整体带出去。</p></div>
+      <div class="card"><h3><span class="num">3</span>域名解析</h3><p>给内网服务绑定域名与路由，访问端只记域名，不用记端口；解析记录与设备绑定，设备下线即失效。</p></div>
+      <div class="card"><h3><span class="num">4</span>网页远程运维</h3><p>SSH、Telnet、远程指令都在浏览器里完成，不用装客户端工具；文件管理可以直接浏览现场主机的磁盘。</p></div>
+      <div class="card"><h3><span class="num">5</span>设备集中管理</h3><p>设备、隧道、域名、流量、日志集中在一个后台；客户端安装包由后台按设备生成并分发，暂停或删除设备一键完成。</p></div>
+      <div class="card"><h3><span class="num">6</span>加密与可控</h3><p>传输默认加密，每台设备用唯一秘钥接入；后台登录带滑块验证码，首次登录强制改密，穿透端口范围可自定义。</p></div>
+    </div>
+
+    <div class="note info">
+      <b>它解决的是「访问不到」，不是「加速」</b>
+      <p>EasyNTS 解决的是网络可达性问题：让外网能访问内网的服务。它不改变服务本身的性能，链路多了一跳转发，延迟与带宽取决于服务端所在网络。</p>
+    </div>
+  </div>
+</section>
+
+
+<section id="arch" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>产品组成</h2>
+      <p>EasyNTS 上云网关由三部分组成：部署在云端的服务端、运行在现场主机的客户端，以及浏览器里的 Web 管理后台。</p>
+    </div>
+
+    <div class="nts-parts">
+      <div class="nts-part">
+        <span class="tag">服务端</span>
+        <h3>easynts</h3>
+        <p>部署在有公网地址的服务器上，承载三件事：客户端接入（默认 8024 端口）、Web 管理后台（默认 8025 端口）、以及把公网端口上的访问转发到对应设备。</p>
+        <p>对外开放的穿透端口从配置的范围里分配（默认 10000–60000），可在配置文件或后台修改。</p>
+      </div>
+      <div class="nts-part">
+        <span class="tag">客户端</span>
+        <h3>easyntd</h3>
+        <p>运行在需要被穿透的现场主机上，主动连接服务端并保持在线。客户端安装包由后台按设备生成，里面已经写好该设备的 ID、唯一秘钥与服务端地址。</p>
+        <p>官方产品说明中提到网关另有软硬一体的硬件形态，软件部分可集成到自己的硬件终端与业务系统中。</p>
+      </div>
+      <div class="nts-part">
+        <span class="tag">管理平台</span>
+        <h3>Web 后台</h3>
+        <p>浏览器打开 <code>http://服务端IP:8025/admin/</code> 即可管理全部设备：数据概览、设备管理、隧道管理、域名解析、文件管理、远程指令与系统管理。</p>
+        <p>客户端也自带一个 Web 页面（默认 8026 端口），用于在现场查看客户端自身的状态。</p>
+      </div>
+    </div>
+
+    <h3 class="tbl-title" style="margin-top:30px">一次访问的链路</h3>
+    <ul class="flow">
+      <li><b>外网访问</b><span>访问服务端的公网端口，或绑定好的域名</span></li>
+      <li><b>服务端接收</b><span>按端口找到对应的隧道与设备</span></li>
+      <li><b>转发到客户端</b><span>沿客户端已建立的连接把流量送回现场</span></li>
+      <li><b>客户端落地</b><span>连接内网地址（IP:Port 或端口段）</span></li>
+      <li><b>内网服务响应</b><span>Web / SSH / RTSP / 数据库等原样返回</span></li>
+    </ul>
+    <p class="tbl-note">整条链路上，现场主机只需要能主动访问服务端；外网访问者只需要能访问服务端的公网端口。</p>
+  </div>
+</section>
+
+
+<section id="topo" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>产品架构</h2>
+      <p>三张结构图说明 EasyNTS 的三种用法：网络穿透、动态组网与远程运维。图中左侧是现场内网，中间是云端，右侧是访问端。</p>
+    </div>
+
+    <figure class="shot arch">
+      <img src="resource/img/easynts/arch-penetration.webp" alt="EasyNTS 网络穿透结构图：内网设备经上云网关与上云平台转化为云端设备，PC / Android / iOS 访问" loading="lazy">
+      <figcaption><b>1）网络穿透</b>：现场的上云网关与 IP Camera / NVR / 编码器同在一个局域网，网关主动连上云端的上云平台，内网设备随之「转化为云端设备」，PC、Android、iOS 等客户端即可从外网访问。适用于市面上大部分 RTSP / Onvif 协议设备（IP Camera、NVR、DVR、编码器等），摄像头外网访问就是这样实现的。</figcaption>
+    </figure>
+
+    <figure class="shot arch" style="margin-top:20px">
+      <img src="resource/img/easynts/arch-network.webp" alt="EasyNTS 动态组网结构图：按需发送组网指令，未开放端口时不穿透" loading="lazy">
+      <figcaption><b>2）动态组网</b>：对外发布内网每一台设备的每一种网络能力（HTTP、RTSP、SSH、Telnet、RDP 等）时，都要为该设备分配公网端口；设备数量多、只有远程控制时才需要开放端口时，保持网关与云终端的连接即可，不必一直占用公网端口。需要开放任意端口时，上云平台向云终端下发端口组网指令，瞬间组网穿透成功，实现异地局域网内 PC、手机、服务器的互联互通，共享文档、图片、音频、视频与数据库等信息。</figcaption>
+    </figure>
+
+    <figure class="shot arch" style="margin-top:20px">
+      <img src="resource/img/easynts/arch-ops.webp" alt="EasyNTS 远程运维结构图：Windows / Linux / 云端桌面经上云平台远程控制现场主机" loading="lazy">
+      <figcaption><b>3）远程运维</b>：通过上云平台的后台，用 SSH / Telnet / RDP 等方式直接远程控制现场主机，并向现场主机传输文件、发送自定义操作指令，无论何时何地都能访问和管理设备。</figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<section id="ui" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>界面总览</h2>
+      <p>以下为官网产品页的官方界面截图（服务端 0.8.x 时期），当前 v1.6.4 的后台沿用了同一套布局。</p>
+    </div>
+
+    <figure class="shot">
+      <img src="resource/img/easynts/dashboard.webp" alt="EasyNTS 数据概览：设备数、隧道数、流量与系统信息" loading="lazy">
+      <figcaption><b>数据概览</b>：设备总数、在线设备数、TCP 隧道总数、TCP 公网连接数，入口 / 出口流量饼图，服务端 CPU、内存、实时带宽、客户端连接端口与服务端版本，右侧是设备上下线日志。</figcaption>
+    </figure>
+
+    <figure class="shot" style="margin-top:20px">
+      <img src="resource/img/easynts/devices.webp" alt="EasyNTS 设备管理列表" loading="lazy">
+      <figcaption><b>设备管理</b>：每台设备一条记录，包含备注、唯一秘钥、版本号、IP、运行时长、上下线时间与入口 / 出口流量；右侧可直接进入隧道、域名、文件、远程，也可暂停或删除设备。</figcaption>
+    </figure>
+
+    <div class="shots-2" style="margin-top:20px">
+      <figure class="shot">
+        <img src="resource/img/easynts/device-add.webp" alt="添加设备弹窗" loading="lazy">
+        <figcaption><b>添加设备</b>：填写设备备注，唯一验证秘钥留空即自动生成。</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="resource/img/easynts/login.webp" alt="EasyNTS Web 后台登录页" loading="lazy">
+        <figcaption><b>后台登录</b>：浏览器打开服务端后台地址，输入用户名与密码进入管理平台。</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<section id="usage" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>快速上手</h2>
+      <p>四步跑通：部署服务端 → 登录后台 → 添加设备并装客户端 → 建隧道拿公网地址。</p>
+    </div>
+
+    <div class="nts-steps">
+      <div class="nts-step"><span class="num">1</span><h3>部署服务端</h3><p>解压程序包，按需修改 <code>configs/nts.toml</code>（服务端口、后台端口、开放端口范围），Windows 运行 <code>start.bat</code>，它会先安装再启动服务。</p></div>
+      <div class="nts-step"><span class="num">2</span><h3>登录后台</h3><p>浏览器打开 <code>http://服务端IP:8025/admin/</code>，用默认账号 <code>admin / admin</code> 登录，首次登录会要求修改账号密码。</p></div>
+      <div class="nts-step"><span class="num">3</span><h3>添加设备装客户端</h3><p>设备管理里添加设备（填备注即可），在设备行下载对应平台的客户端包，拷到现场主机运行 <code>start.bat</code>，设备随即上线。</p></div>
+      <div class="nts-step"><span class="num">4</span><h3>建隧道</h3><p>进入该设备的隧道管理，添加隧道：选 TCP 或 UDP、填内网 <code>IP:Port</code>、穿透端口留空。创建后复制「穿透结果」里的地址即可从外网访问。</p></div>
+    </div>
+
+    <h3 class="tbl-title" style="margin-top:30px">服务端配置（configs/nts.toml）</h3>
+    <div class="code-wrap">
+      <div class="code-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">nts.toml</span><button class="copy" data-target="nts-conf">复制</button></div>
+      <pre id="nts-conf"><code><span class="c"># 客户端接入端口</span>
+port = <span class="n">8024</span>
+<span class="c"># 域名（留空则只用 IP:Port 访问）</span>
+domain = <span class="s">""</span>
+
+<span class="c"># 穿透端口的分配范围，每次重启时生效</span>
+startPort = <span class="n">10000</span>
+endPort = <span class="n">60000</span>
+
+<span class="c"># 压缩 / 加密 / 连接方式（tcp 或 kcp）</span>
+compress = <span class="k">false</span>
+crypt = <span class="k">true</span>
+connType = <span class="s">"tcp"</span>
+
+<span class="c"># Web 管理后台</span>
+[web]
+  port = <span class="n">8025</span>
+
+[Log]
+  Level = <span class="s">'info'</span>        <span class="c"># debug / info / warn / error</span>
+  MaxAge = <span class="s">'744h0m0s'</span>   <span class="c"># 日志保留 31 天</span>
+  RotationTime = <span class="s">'12h0m0s'</span>
+  RotationSize = <span class="n">50</span>       <span class="c"># 单个日志文件 50MB</span></code></pre>
+    </div>
+    <p class="tbl-note">在后台「系统管理 → 端口配置」里改端口范围只对本次启动有效，重启后以配置文件为准。</p>
+
+    <h3 class="tbl-title" style="margin-top:26px">客户端配置（configs/ntd.toml）</h3>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>配置项</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">ID / Remark</td><td>设备 ID 与备注，由后台生成的安装包写入</td></tr>
+          <tr><td class="mono">ServerAddr</td><td>服务端接入地址，形如 <code>服务端IP:8024</code></td></tr>
+          <tr><td class="mono">Vkey</td><td>该设备的唯一验证秘钥，用于接入校验</td></tr>
+          <tr><td class="mono">ConnType</td><td>连接方式，与服务端保持一致（tcp / kcp）</td></tr>
+          <tr><td class="mono">[Web] Port</td><td>客户端自带 Web 页面端口，默认 8026，默认账号 <code>easyntd / easyntd</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>使用前注意</b>
+      <p>穿透端口建议留空由系统自动分配；自定义时先用「端口探测」确认端口可用。端口段映射的端口要落在服务端开放端口范围内（默认 10000–60000），超出范围会导致服务端异常。客户端安装包与设备一一对应，不要混用；删除设备会同时删除它创建的隧道。客户端自带的 Web 页面用的是默认口令，部署到现场后建议修改。</p>
+    </div>
+
+    <div class="nts-qr">
+      <img src="resource/img/easynts/qrcode-video.webp" alt="EasyNTS 端口穿透功能与原理视频讲解二维码" loading="lazy">
+      <div>
+        <b>视频讲解：EasyNTS 端口穿透功能与原理</b>
+        <p>官方产品页提供的原理讲解视频，微信扫码即可观看，适合在部署前快速理解穿透链路与组网方式。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="scenes" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>应用场景</h2>
+      <p>凡是「设备在内网、人在外网」的场景，都可以用它把链路打通，再配合远程运维把日常维护也搬到线上。</p>
+    </div>
+    <div class="grid g3">
+      <div class="card sc"><h3><svg class="sc-ico b" viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="2.4" y="2.4" width="19.2" height="19.2" rx="4.8"/><path class="w" d="M10.9 5.8h2.2v5.1h5.1v2.2h-5.1v5.1h-2.2v-5.1H5.8v-2.2h5.1z"/></svg>现场设备远程运维</h3><p>不用到现场，在浏览器里用 SSH、Telnet 或远程指令登录现场主机，查日志、跑命令、传文件。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="2.2" y="3.4" width="19.6" height="17.2" rx="2.8"/><circle class="w" cx="5.4" cy="6" r="1.1"/><circle class="w" cx="8.4" cy="6" r="1.1"/><rect class="w" x="4.6" y="8.8" width="14.8" height="9.4" rx="1.4"/><path class="i1" d="M10.6 11l4.2 2.5-4.2 2.5z"/></svg>内网业务系统对外发布</h3><p>把 OA、ERP、CRM 或自建 Web 后台映射到外网，团队在外网直接访问，必要时绑定域名。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico b" viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="2.2" y="6.6" width="13.6" height="10.8" rx="2.4"/><path class="i1" d="M16.4 10.8l5.4-3.2v8.8l-5.4-3.2z"/><circle class="w" cx="9" cy="12" r="2.9"/></svg>视频监控与取流上云</h3><p>给内网 IPC、NVR 的 RTSP 端口建隧道，平台按公网地址取流；隧道指向 554 时可直接复制海康、大华拉流地址。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="i1" cx="12" cy="11.6" r="3.4"/><circle class="i2" cx="4.6" cy="4.8" r="2.5"/><circle class="i2" cx="19.4" cy="4.8" r="2.5"/><circle class="i2" cx="12" cy="20.2" r="2.5"/><path class="s1" d="M6.4 6.6l2.8 2.6M17.6 6.6l-2.8 2.6M12 15v2.6"/></svg>异地数据采集与组网</h3><p>分散站点的数据经外网回传总部做监控与汇总，常见于能源、环保、工业等无人值守场景。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico b" viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M12 2.2l9 4.5v10.6l-9 4.5-9-4.5V6.7z"/><path class="sw" d="M3.3 6.9l8.7 4.4 8.7-4.4M12 11.3v10.4"/></svg>NAS 与文件远程共享</h3><p>在文件管理里直接浏览现场主机的磁盘，上传下载、重命名、删除，低成本搭一个私有云空间。</p></div>
+      <div class="card sc"><h3><svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M12 2.2l7.6 2.8v6c0 4.9-3.2 9.2-7.6 10.6-4.4-1.4-7.6-5.7-7.6-10.6V5z"/><path class="sw" d="M8.6 11.9l2.5 2.5 4.4-4.7"/></svg>无人值守站点长期运行</h3><p>客户端以系统服务常驻，传输加密、流量统计、日志与在线更新都能在后台完成，减少现场巡检。</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-contact" id="contact">
+      <div class="fc-about">
+        <img class="foot-logo" src="resource/img/logo-alpha.png" alt="EasyDarwin">
+        <p>EasyDarwin 是个社区，本着为社会创造价值的理念，从流媒体音视频的行业角度出发，能干多少就干多少！为大家提供丰富的行业产品聚合，让大家在纷繁复杂的行业产品中，能选择到属于自己的高性价比的产品和内容。</p>
+        <p>为帮助用户更高效地解决技术需求与问题，EasyDarwin 推出线下快速响应服务，通过面对面支持，大幅提升问题解决效率。</p>
+        <button class="fc-more" id="svcMore" type="button">了解线下服务详情 <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="fc-contact">
+        <h4>联系我们</h4>
+        <ul class="fc-list">
+          <li><span>开发资料</span><div><a href="https://github.com/EasyDarwin" target="_blank" rel="noopener">Github</a><small>源码、Issue 与 Release</small></div></li>
+          <li><span>视频教程</span><div><a href="https://space.bilibili.com/3546839548692857" target="_blank" rel="noopener">B站</a><small>EasyDarwin 官方账号</small></div></li>
+          <li><span>合作咨询</span><div>188-5511-5353<small>Tel &amp; WeChat</small></div></li>
+          <li><span>社区服务</span><div>安徽合肥高新区<small>线下快速响应技术支持</small></div></li>
+        </ul>
+      </div>
+      <div class="fc-qr">
+        <figure><img src="resource/img/contact/wechat-mp.jpg" alt="EasyDarwin 微信公众号二维码" loading="lazy"><figcaption>微信公众号</figcaption></figure>
+        <figure><img src="resource/img/contact/wechat-channels.png" alt="EasyDarwin 微信视频号二维码" loading="lazy"><figcaption>微信视频号</figcaption></figure>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Copyright © 2026 EasyDarwin · 皖ICP备14018369号</span>
+      <span><a href="https://www.easydarwin.org/p/aboutus.html" target="_blank" rel="noopener">关于我们</a>　·　<a href="https://www.easydarwin.org/p/agreement.html" target="_blank" rel="noopener">用户协议</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== Service modal ===== -->
+<div class="modal" id="svcModal" role="dialog" aria-modal="true" aria-labelledby="svcTitle">
+  <div class="modal-panel">
+    <button class="modal-close" type="button" aria-label="关闭">×</button>
+    <span class="eyebrow">On-site Service</span>
+    <h3 id="svcTitle">线下快速响应服务</h3>
+    <p class="modal-lead">为帮助用户更高效地解决技术需求与问题，EasyDarwin 推出线下快速响应服务，通过面对面支持，大幅提升问题解决效率。具体服务模式如下：</p>
+    <div class="svc-grid">
+      <div class="svc-card">
+        <span class="svc-tag">方式一</span>
+        <h4>需求方前往 EasyDarwin 团队所在地<br>（安徽合肥高新区）</h4>
+        <dl>
+          <div><dt>技术服务费</dt><dd><b>¥2000</b> 元 / 人 / 天</dd></div>
+          <div><dt>服务内容</dt><dd>安排专职人员全程接待，进行需求对接与调试支持</dd></div>
+          <div><dt>食宿安排</dt><dd>需求方人员的食宿费用由 EasyDarwin 团队承担</dd></div>
+        </dl>
+      </div>
+      <div class="svc-card">
+        <span class="svc-tag">方式二</span>
+        <h4>EasyDarwin 团队前往需求方所在地<br>（中国任意一 / 二 / 三线城市）</h4>
+        <dl>
+          <div><dt>技术服务费</dt><dd><b>¥2500</b> 元 / 人 / 天</dd></div>
+          <div><dt>服务内容</dt><dd>派遣专职人员赴需求方现场进行技术支持与调试</dd></div>
+          <div><dt>差旅食宿</dt><dd>EasyDarwin 团队差旅及食宿费用自理</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="modal-foot">如有需要，欢迎联系进一步沟通具体安排。<br><b>188-5511-5353</b>（Tel &amp; WeChat）</div>
+  </div>
+</div>
+
+
+
+<script>
+/* ============ Header / menu ============ */
+const header = document.getElementById('header');
+const navLinks = document.getElementById('navLinks');
+const toggle = document.getElementById('menuToggle');
+window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 60), {passive:true});
+toggle.addEventListener('click', () => { toggle.classList.toggle('open'); navLinks.classList.toggle('open'); });
+navLinks.addEventListener('click', e => { if (e.target.tagName === 'A') { toggle.classList.remove('open'); navLinks.classList.remove('open'); } });
+
+/* ============ Sub nav scroll spy ============ */
+const subLinks = document.querySelectorAll('.subnav a');
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) subLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+  });
+}, {rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('.psec[id]').forEach(s => spy.observe(s));
+
+/* ============ Service modal ============ */
+const svcModal = document.getElementById('svcModal');
+document.getElementById('svcMore').addEventListener('click', () => svcModal.classList.add('open'));
+svcModal.addEventListener('click', e => {
+  if (e.target === svcModal || e.target.closest('.modal-close')) svcModal.classList.remove('open');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') svcModal.classList.remove('open'); });
+
+/* ============ Reveal ============ */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); ro.unobserve(en.target); } });
+}, {threshold:.08, rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ============ 代码复制 ============ */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const el = document.getElementById(btn.getAttribute('data-target'));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(el.innerText).then(() => {
+        btn.textContent = '已复制';
+        setTimeout(() => { btn.textContent = '复制'; }, 1500);
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>

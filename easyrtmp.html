@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EasyRTMP - 开源 RTMP 推流 SDK（Windows / Android / iOS）｜EasyDarwin</title>
+<meta name="description" content="EasyRTMP 是开源 RTMP 推流 SDK：把 H.264 / H.265 视频帧与音频帧交给接口即可推流，FLV 封装、时间戳生成、异步发送与断线重连都在 SDK 内完成，不阻塞业务线程。覆盖 Windows、Linux、Android、iOS、macOS 与 ARM 嵌入式，可用于摄像头直播推流、屏幕推流与 RTSP 转 RTMP。">
+<meta name="keywords" content="EasyRTMP,RTMP推流,RTMP推流SDK,开源推流SDK,Android RTMP推流,iOS RTMP推流,Windows推流,直播推流,断线重连,H.264,H.265,AAC,RTSP转RTMP,嵌入式推流,EasyDarwin">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EasyDarwin 开源社区">
+<meta property="og:title" content="EasyRTMP - 开源 RTMP 推流 SDK（Windows / Android / iOS）｜EasyDarwin">
+<meta property="og:description" content="EasyRTMP 是开源 RTMP 推流 SDK：把 H.264 / H.265 视频帧与音频帧交给接口即可推流，FLV 封装、时间戳生成、异步发送与断线重连都在 SDK 内完成，不阻塞业务线程。覆盖 Windows、Linux、Android、iOS、macOS 与 ARM 嵌入式，可用于摄像头直播推流、屏幕推流与 RTSP 转 RTMP。">
+<link rel="icon" href="favicon.ico">
+<style>
+/* ============ Design tokens ============ */
+:root{
+  --green:#12b76a;
+  --green-bright:#2ce6a0;
+  --green-soft:#e8f8f0;
+  --ink:#0b1a15;
+  --ink-2:#142821;
+  --paper:#ffffff;
+  --mist:#f5f8f6;
+  --line:#e2ebe6;
+  --muted:#63776d;
+  --dark:#071a13;
+  --dark-2:#0c241b;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 14px 44px rgba(8,40,28,.075);
+  --shadow-lg:0 26px 70px rgba(8,40,28,.14);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Inter,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none}
+.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
+.mono{font-family:var(--mono)}
+.section{padding:60px 0 84px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--green);border-radius:2px}
+h1,h2,h3,h4{margin:0;line-height:1.22;letter-spacing:-.025em;font-weight:750}
+.sec-title{font-size:clamp(30px,3.6vw,46px);margin:20px 0 16px}
+.sec-sub{color:var(--muted);font-size:17px;max-width:720px;margin:0;line-height:1.85}
+.sec-head{margin-bottom:52px}
+.center{text-align:center}
+.center .sec-sub{margin-inline:auto}
+.center .eyebrow::before{display:none}
+
+/* ============ Header ============ */
+header{position:fixed;inset:0 0 auto;z-index:100;color:var(--ink);background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid rgba(11,26,21,.06);transition:background .3s,box-shadow .3s,border-color .3s}
+header.scrolled{background:rgba(255,255,255,.94);border-bottom-color:var(--line);box-shadow:0 6px 26px rgba(8,40,28,.06)}
+.nav{height:72px;display:flex;align-items:center;gap:34px}
+.brand{display:flex;align-items:center;flex-shrink:0}
+.brand img{height:46px;width:auto}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links a{padding:9px 15px;border-radius:9px;font-size:15px;font-weight:600;color:var(--ink);opacity:.7;transition:opacity .2s,background .2s,color .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;background:var(--green-soft);color:var(--green)}
+.nav-cta{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.gh-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:650;color:var(--ink);background:#fff;transition:.2s}
+.gh-btn:hover{background:var(--mist);border-color:#cfe0d6}
+.gh-btn svg{width:16px;height:16px;fill:currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 22px;border-radius:11px;font-size:14.5px;font-weight:700;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 10px 26px rgba(18,183,106,.28)}
+.btn-primary:hover{background:#0da75e;box-shadow:0 14px 32px rgba(18,183,106,.38)}
+.btn-ghost{border:1px solid #cfe0d6;color:var(--ink);background:rgba(255,255,255,.75)}
+.btn-ghost:hover{background:#fff;border-color:var(--green);color:var(--green)}
+.btn-light{background:#fff;color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.btn-outline{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn-outline:hover{border-color:var(--green);color:var(--green)}
+.menu-toggle{display:none;width:40px;height:40px;border-radius:10px;align-items:center;justify-content:center;color:inherit}
+.menu-toggle span{display:block;width:20px;height:2px;background:currentColor;position:relative;transition:.25s}
+.menu-toggle span::before,.menu-toggle span::after{content:"";position:absolute;left:0;width:20px;height:2px;background:currentColor;transition:.25s}
+.menu-toggle span::before{top:-6px}.menu-toggle span::after{top:6px}
+.menu-toggle.open span{background:transparent}
+.menu-toggle.open span::before{top:0;transform:rotate(45deg)}
+.menu-toggle.open span::after{top:0;transform:rotate(-45deg)}
+
+/* ============ Hero ============ */
+.hero{position:relative;background:linear-gradient(180deg,#e9f7f0 0%,#f4fbf7 55%,#fff 100%);color:var(--ink);padding:136px 0 72px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(820px 460px at 82% 6%,rgba(44,200,140,.2),transparent 68%),radial-gradient(640px 420px at 4% 88%,rgba(60,170,215,.11),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 92%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:min(1280px,calc(100% - 48px))}
+.banner-head{text-align:center;padding-bottom:56px}
+.banner-head .eyebrow::before{display:none}
+.banner-head .eyebrow{font-size:13px;letter-spacing:.18em}
+.hero h1{font-size:clamp(34px,4.6vw,66px);line-height:1.2;margin:22px 0 0;color:var(--ink);letter-spacing:-.015em}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#0d9e5c,#0aa983 55%,#0b86c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ============ Three-end chain (inside banner) ============ */
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:22px}
+.chain-step{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:24px;padding:42px 44px 38px;display:flex;flex-direction:column;gap:14px;box-shadow:0 6px 22px rgba(8,40,28,.05);transition:border-color .25s,box-shadow .25s,transform .25s}
+.chain-step:hover{border-color:rgba(18,183,106,.4);box-shadow:0 12px 30px rgba(8,40,28,.09);transform:translateY(-2px)}
+.chain-head{display:flex;align-items:center;gap:14px}
+.chain-num{font:700 13px var(--mono);color:var(--green);background:var(--green-soft);border-radius:7px;padding:5px 11px;letter-spacing:.05em}
+.chain-step h3{font-size:29px;margin:0;letter-spacing:-.01em;color:var(--ink)}
+.chain-step p{margin:0;font-size:18px;line-height:1.8;color:var(--muted)}
+.chain-parts{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:14px}
+.chain-parts a{display:block;font:600 14px var(--mono);padding:9px 16px;border-radius:8px;background:var(--mist);border:1px solid var(--line);color:#3c5648;transition:.2s}
+.chain-parts a:hover{background:var(--green-soft);border-color:rgba(18,183,106,.4);color:var(--green)}
+.chain-link{position:relative;display:flex;align-items:center;justify-content:center;min-width:124px}
+.chain-link::before{content:"";position:absolute;left:-22px;right:-22px;top:50%;border-top:1.5px dashed rgba(18,183,106,.42)}
+.chain-proto{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px;border-radius:14px;background:#f3fbf7;border:1px dashed rgba(18,183,106,.32)}
+.chain-proto span{font:700 13px var(--mono);letter-spacing:.02em;color:#0b8b52;background:rgba(18,183,106,.1);border:1px solid rgba(18,183,106,.28);border-radius:999px;padding:4px 12px;white-space:nowrap}
+
+/* ============ Products ============ */
+.products{background:var(--mist)}
+.products-head{display:flex;align-items:center;justify-content:space-between;gap:22px 44px;flex-wrap:wrap;margin-bottom:40px}
+.products-head .sec-head{margin-bottom:0;flex:1 1 400px;min-width:0}
+.products-head .sec-title{margin-bottom:0}
+.products-head .tabs{margin-bottom:0;flex:0 0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:34px}
+.tab{padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:650;color:var(--muted);transition:.2s}
+.tab:hover{border-color:var(--green);color:var(--green)}
+.tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 20px rgba(18,183,106,.24)}
+.tab .cnt{font:600 12px var(--mono);opacity:.6;margin-left:6px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(8,40,28,.025);transition:transform .3s,box-shadow .3s,border-color .3s}
+.pcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:rgba(18,183,106,.35)}
+.pcard-thumb{position:relative;display:block;aspect-ratio:16/10;background:#f0f4f2;overflow:hidden;cursor:pointer}
+.pcard-thumb img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.pcard:hover .pcard-thumb img{transform:scale(1.055)}
+.pcard-art{--a:#12b76a;--a-bg1:#eaf9f1;--a-bg2:#d7f2e4;width:100%;height:100%;padding:10px;background:radial-gradient(circle at 50% 20%,var(--a-bg1),var(--a-bg2) 78%);position:relative;overflow:hidden}
+.pcard-art.g-server{--a:#2f7de1;--a-bg1:#eef6ff;--a-bg2:#dbeaff}
+.pcard-art.g-client{--a:#8b5cf6;--a-bg1:#f7f2ff;--a-bg2:#e9defd}
+.pcard-art::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.035) 1px,transparent 1px);background-size:34px 34px}
+.pcard-art img{position:relative;display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid rgba(11,26,21,.08);box-shadow:0 6px 18px rgba(8,40,28,.12)}
+.pcard:hover .pcard-art img{transform:scale(1.04)}
+.pcard-body{padding:22px;flex:1}
+.pcard-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.pcard-head h3{font-size:20px;letter-spacing:-.02em}
+.tag{font:650 11.5px var(--mono);padding:4px 9px;border-radius:6px;letter-spacing:.02em}
+.tag-device{background:#e8f4ff;color:#1769b0}
+.tag-server{background:#e8f8f0;color:#0b8b52}
+.tag-client{background:#f3ecff;color:#7248c4}
+.pcard-desc{color:var(--muted);font-size:14.5px;line-height:1.8;margin:0 0 16px;min-height:78px}
+.pcard-tech{display:flex;flex-wrap:wrap;gap:6px}
+.pcard-tech span{font:600 11.5px var(--mono);padding:5px 8px;border-radius:5px;background:var(--mist);color:#6c8177;border:1px solid var(--line)}
+.pcard-tech .tech-type{font-weight:800;font-size:12px;letter-spacing:.01em;color:var(--ink);background:var(--green-soft);border-color:rgba(18,183,106,.3)}
+.pcard.hide{display:none}
+
+/* ============ Toolbox ============ */
+.toolbox{background:#fff}
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tool{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:#fff;transition:.25s}
+.tool:hover{box-shadow:var(--shadow);transform:translateY(-3px);border-color:rgba(18,183,106,.3)}
+.tool .t-thumb{display:block;aspect-ratio:16/9;background:var(--mist);overflow:hidden}
+.tool .t-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.tool:hover .t-thumb img{transform:scale(1.04)}
+.tool .t-body{padding:16px 17px}
+.tool .t-body h4{font-size:16px;margin-bottom:7px}
+.tool .t-body h4 a{color:inherit}
+.tool .t-body h4 a:hover{color:var(--green)}
+.tool .t-body p{font-size:13.5px;color:var(--muted);line-height:1.7;margin:0}
+
+/* ============ Footer ============ */
+footer{background:var(--mist);color:var(--muted);padding:56px 0 0;border-top:1px solid var(--line)}
+.foot-contact{display:flex;align-items:center;justify-content:space-between;gap:0;padding-bottom:52px}
+.fc-about{flex:0 1 auto;width:46.8%;max-width:none;margin:0;transform:translateY(-10px)}
+.fc-contact{flex:0 0 auto}
+.fc-about .foot-logo{display:block;height:104px;width:auto;margin:0 auto 30px}
+.fc-about h4,.fc-contact h4{font-size:18px;color:var(--ink);margin-bottom:18px;letter-spacing:-.01em}
+.fc-about p{font-size:14.5px;line-height:1.95;margin:0 0 14px;color:#5c7266}
+.fc-more{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:0;border:0;background:none;cursor:pointer;font:700 14px/1.6 inherit;color:var(--green);transition:gap .2s}
+.fc-more:hover{gap:9px}
+.fc-list{display:grid;gap:13px;margin:0;padding:0;list-style:none}
+.fc-list li{display:flex;gap:14px;font-size:14.5px;line-height:1.7}
+.fc-list li>span{flex:0 0 68px;color:#84988c}
+.fc-list li>div{color:var(--ink);font-weight:600}
+.fc-list a{color:var(--ink);font-weight:600;transition:color .2s}
+.fc-list a:hover{color:var(--green)}
+.fc-list small{display:block;font-weight:500;color:#7e9287;font-size:13px;margin-top:1px}
+.fc-qr{display:flex;gap:26px;justify-content:center}
+.fc-qr figure{margin:0;text-align:center}
+.fc-qr img{display:block;width:122px;height:122px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px}
+.fc-qr figcaption{margin-top:12px;font-size:14px;color:#5c7266}
+.foot-bottom{border-top:1px solid var(--line);padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#7e9287}
+.foot-bottom a:hover{color:var(--green)}
+
+/* ============ Service modal ============ */
+.modal{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(11,26,21,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.modal-panel{position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:34px 36px 30px}
+.modal-close{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:.2s}
+.modal-close:hover{background:var(--green-soft);border-color:var(--green);color:var(--green);transform:rotate(90deg)}
+.modal-panel h3{font-size:24px;margin:14px 0 12px}
+.modal-lead{color:var(--muted);font-size:15px;line-height:1.85;margin:0 0 24px}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.svc-card{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--mist);padding:22px 22px 20px}
+.svc-tag{display:inline-block;font:700 12px var(--mono);letter-spacing:.06em;color:var(--green);background:#fff;border:1px solid rgba(18,183,106,.25);border-radius:6px;padding:3px 8px}
+.svc-card h4{font-size:16px;line-height:1.55;margin:12px 0 16px;letter-spacing:-.01em}
+.svc-card dl{margin:0;display:grid;gap:12px}
+.svc-card dt{font-size:13px;color:#84988c;margin-bottom:2px}
+.svc-card dd{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink)}
+.svc-card dd b{color:var(--green);font-size:16px}
+.modal-foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.85;color:var(--muted)}
+.modal-foot b{color:var(--ink)}
+
+
+/* ============ Reveal ============ */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+/* ============ Responsive ============ */
+@media (max-width:1080px){
+  .nav-links{gap:0}.nav-links a{padding:9px 10px;font-size:14px}
+  .chain-link{min-width:112px}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .tool-grid{grid-template-columns:repeat(2,1fr)}
+  .fc-about{width:46%}
+  .fc-qr{gap:18px}
+  .fc-qr img{width:104px;height:104px}
+}
+@media (max-width:860px){
+  .section{padding:48px 0 64px}
+  .nav-links{position:absolute;top:72px;left:0;right:0;display:none;flex-direction:column;align-items:stretch;gap:2px;padding:14px 24px 20px;background:rgba(255,255,255,.98);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(8,40,28,.08)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 14px;font-size:15px}
+  .menu-toggle{display:flex;margin-left:auto}
+  .gh-btn{display:none}
+  .hero{padding:114px 0 50px}
+  .banner-head{padding-bottom:38px}
+  .products-head{margin-bottom:30px}
+  .chain{grid-template-columns:1fr;gap:0}
+  .chain-link{padding:18px 0;min-width:0}
+  .chain-link::before{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:1.5px dashed rgba(18,183,106,.42)}
+  .chain-proto{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%;padding:10px}
+  .foot-contact{flex-direction:column;align-items:flex-start;gap:36px}
+  .fc-about{width:100%;transform:none}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 32px)}
+  .hero h1{font-size:29px;margin-top:14px}
+  .chain-step{padding:24px 22px 22px}
+  .chain-step h3{font-size:21px}
+  .chain-step p{font-size:15px}
+  .chain-parts a{font-size:12.5px;padding:5px 11px}
+  .pgrid,.tool-grid{grid-template-columns:1fr}
+  .pcard-desc{min-height:0}
+  .fc-qr{gap:18px}
+  .fc-qr img{width:108px;height:108px}
+  .fc-list li>span{flex-basis:62px}
+  .svc-grid{grid-template-columns:1fr}
+  .modal{padding:16px}
+  .modal-panel{padding:28px 22px 24px}
+  .modal-panel h3{font-size:21px}
+  .sec-head{margin-bottom:34px}
+}
+</style>
+<style>
+/* ============ Product page ============ */
+html{scroll-padding-top:132px}
+.phero{position:relative;background:linear-gradient(180deg,#e9f7f0 0%,#f4fbf7 55%,#fff 100%);padding:100px 0 28px;overflow:hidden}
+.phero::before{content:"";position:absolute;inset:0;background:radial-gradient(820px 460px at 84% 4%,rgba(44,200,140,.2),transparent 68%),radial-gradient(640px 420px at 4% 90%,rgba(60,170,215,.11),transparent 70%);pointer-events:none}
+.phero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 92%);pointer-events:none}
+.phero .wrap{position:relative;z-index:2}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:22px}
+.crumb a{color:var(--muted);transition:color .2s}
+.crumb a:hover{color:var(--green)}
+.crumb i{font-style:normal;color:#a9bab1}
+.ptitle{margin:0 0 20px;font-size:clamp(24px,2.5vw,30px);line-height:1.4;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.ptitle span{font-weight:500;color:var(--muted);font-size:.86em}
+.psummary{margin:0;padding:22px 26px 20px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.psummary ul{margin:0;padding-left:20px}
+.psummary li{font-size:15.5px;line-height:1.9;color:var(--muted);margin:0 0 4px}
+.psummary li b{color:var(--ink);font-weight:600}
+.psummary li a{color:var(--green);font-weight:600}
+@media (max-width:600px){.psummary{padding:18px 16px 16px}.psummary li{font-size:14.5px;line-height:1.85}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.pcta{display:flex;gap:12px;flex-wrap:wrap}
+.pcta .btn{padding:12px 22px;font-size:15px}
+.cta-hint{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.cta-hint a{color:var(--green);font-weight:600}
+
+/* 二级锚点导航 */
+.subnav{position:sticky;top:72px;z-index:90;background:rgba(255,255,255,.92);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+.subnav .wrap{display:flex;align-items:center;gap:4px;height:52px;overflow-x:auto;scrollbar-width:none}
+.subnav .wrap::-webkit-scrollbar{display:none}
+.subnav a{flex:0 0 auto;padding:7px 14px;border-radius:9px;font-size:14.5px;font-weight:600;color:var(--muted);transition:.2s}
+.subnav a:hover,.subnav a.active{background:var(--green-soft);color:var(--green)}
+
+/* 通用版块 */
+.psec{padding:64px 0}
+.psec.alt{background:var(--mist);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.psec .sec-head{margin-bottom:30px}
+.psec .sec-head h2{font-size:clamp(24px,2.6vw,34px);margin:0 0 12px;letter-spacing:-.02em}
+.psec .sec-title{font-size:clamp(24px,2.6vw,34px);margin:0 0 10px}
+.psec .sec-head p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.85;max-width:880px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:22px 24px;box-shadow:0 2px 8px rgba(8,40,28,.025)}
+.card h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.85}
+.card p + p{margin-top:8px}
+/* 应用场景：图标卡 */
+.card.sc{padding:22px 24px}
+.card.sc h3{gap:9px;margin:0 0 10px}
+.sc-ico{display:block;width:24px;height:24px;flex:none;color:var(--green)}
+.sc-ico.b{color:#2f7de1}
+.sc-ico .i1{fill:currentColor}
+.sc-ico .i2{fill:currentColor;opacity:.52}
+.sc-ico .w{fill:#fff}
+.sc-ico .s1{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sc-ico .sw{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{width:28px;height:28px;flex:none;border-radius:8px;background:var(--green-soft);color:#0c7a4a;font:700 13px var(--mono);display:grid;place-items:center}
+.mtag{font:700 11.5px var(--mono);color:#b45309;background:#fdf0e1;border:1px solid #f6d9b8;padding:3px 9px;border-radius:999px}
+ul.tight{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.85}
+ul.tight li{margin:4px 0}
+ul.tight b{color:var(--ink)}
+code{font-family:var(--mono);font-size:.9em;background:var(--mist);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:#142821}
+
+/* 图框 */
+.figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 2px 8px rgba(8,40,28,.025);overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:860px}
+.figure img.flow-img{display:block;width:100%;max-width:1081px;height:auto;margin:0 auto;border-radius:10px}
+.figure figcaption{margin-top:14px;font-size:13.5px;color:var(--muted);text-align:center}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.75}
+th{background:var(--mist);font-size:13.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:var(--mono);font-size:13.5px;white-space:nowrap;color:#142821}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff}
+.pill.o{color:#b45309;background:#fdf0e1;border-color:#f6d9b8}
+.tbl-title{font-size:17px;margin:0 0 12px}
+.tbl-note{font-size:13.5px;color:var(--muted);margin:12px 0 0;line-height:1.8}
+
+/* 代码 */
+.code-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid #1e293b;background:#0f172a}
+.code-head{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#1e293b;color:#cbd5e1;font-size:13px}
+.code-head .dot{width:9px;height:9px;border-radius:50%;background:#475569}
+.code-head .title{margin-left:6px;font-family:var(--mono)}
+.copy{margin-left:auto;background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:7px;font-size:12.5px;padding:4px 12px;cursor:pointer;transition:.2s}
+.copy:hover{background:#475569}
+pre{margin:0;padding:18px 20px;overflow-x:auto;color:#e2e8f0;font-size:13.5px;line-height:1.7;font-family:var(--mono)}
+pre code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
+.k{color:#7dd3fc}.s{color:#fca5a5}.c{color:#94a3b8;font-style:italic}.f{color:#fcd34d}.n{color:#86efac}
+
+/* 提示条 */
+.note{display:flex;gap:14px;align-items:flex-start;border:1px solid #f6d9b8;background:#fdf0e1;border-radius:var(--radius-sm);padding:16px 18px;margin-top:18px}
+.note.info{border-color:#bfe3d0;background:var(--green-soft)}
+.note b{color:#b45309;flex:none;white-space:nowrap;font-size:14.5px}
+.note.info b{color:#0c7a4a}
+.note p{margin:0;font-size:14.5px;line-height:1.85;color:var(--muted)}
+
+/* 缓冲区估算器 */
+.calc{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;margin-top:16px}
+.field{margin-bottom:16px}
+.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:7px}
+.field label b{color:var(--ink);font-family:var(--mono)}
+.field input[type=range]{width:100%;accent-color:var(--green)}
+.result{background:var(--mist);border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px}
+.result .row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line)}
+.result .row:last-of-type{border-bottom:none}
+.result .row span{color:var(--muted);font-size:14px}
+.result .row b{font-size:20px;color:#0c7a4a;font-variant-numeric:tabular-nums}
+.gauge{height:10px;border-radius:999px;background:#e2ebe6;overflow:hidden;margin:12px 0 6px}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,#5fe0a6,var(--green));border-radius:999px}
+.gauge-hint{font-size:13px;color:var(--muted)}
+
+/* 键值列表 */
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 24px;font-size:14.5px}
+.kv div{display:flex;gap:12px;border-bottom:1px dashed var(--line);padding:9px 0}
+.kv span{color:var(--muted);min-width:104px;flex:none}
+.kv b{font-weight:600}
+
+/* 链接卡 */
+.link-card a{color:var(--green);font-weight:600;word-break:break-all}
+
+@media (max-width:1080px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .calc{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .phero{padding:92px 0 22px}
+  .psec{padding:48px 0}
+  .g2,.g3{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .g2,.g3,.g4,.kv{grid-template-columns:1fr}
+  .figure{padding:14px}
+}
+</style>
+<script>
+var _hmt = _hmt || [];
+(function() {
+var hm = document.createElement("script");
+hm.src = "https://hm.baidu.com/hm.js?d2db72b1f8f07dc33e6ef40d91fb50d3";
+var s = document.getElementsByTagName("script")[0];
+s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header id="header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="EasyDarwin 首页"><img src="resource/img/logo-nav.png" alt="EasyDarwin"></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">首页</a>
+      <a href="index.html#products" class="active">产品</a>
+      <a href="index.html#toolbox">开源工具</a>
+      <a href="#contact">联系我们</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="gh-btn" href="https://github.com/EasyDarwin" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Github
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="打开菜单"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== Product hero ===== -->
+<section class="phero" id="top">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="index.html">首页</a><i>/</i><a href="index.html#products">产品</a><i>/</i><span>EasyRTMP</span>
+    </nav>
+    <h1 class="ptitle">EasyRTMP<span>（RTMP 推流 SDK）</span></h1>
+    <div class="psummary">
+      <ul>
+        <li><b>功能概述：</b>把音视频帧交给它，剩下的推流它自己完成。调用方只负责把 H.264 / H.265 视频帧和音频帧通过 <code>EasyRTMP_SendPacket</code> 送进来；网络发送、FLV 封装、时间戳生成与断线重连，都在 SDK 内部的独立推流线程中异步完成，接口不阻塞业务线程。</li>
+        <li><b>开发语言：</b>C / C++ 原生 SDK，库名 libEasyRTMP</li>
+        <li><b>支持平台：</b>Windows / Linux（含海思、ARM 嵌入式）/ Android / iOS / macOS</li>
+        <li><b>下载地址：</b><a href="https://www.easydarwin.com/?k=easyrtmp" target="_blank" rel="noopener">官方下载 ↗</a>、<a href="https://github.com/easydarwin/easyrtmp" target="_blank" rel="noopener">Github ↗</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Sub nav ===== -->
+<div class="subnav">
+  <div class="wrap">
+    <a href="#features" class="active">核心特性</a>
+    <a href="#flow">调用流程</a>
+    <a href="#arch">内部机制</a>
+    <a href="#ts">时间戳</a>
+    <a href="#buffer">缓冲区</a>
+    <a href="#scenes">应用场景</a>
+    <a href="#platform">平台与规格</a>
+  </div>
+</div>
+
+<!-- 核心特性 -->
+<section id="features" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>核心特性</h2>
+      <p>以下能力均来自 SDK 内部实现，而非依赖调用方配合。作为一款开源推流 SDK，EasyRTMP 把「把帧推出去」这件事做成一组稳定接口，采集与编码仍由调用方完成。</p>
+    </div>
+    <div class="grid g3">
+      <div class="card">
+        <h3><span class="num">1</span>异步发送，业务线程零阻塞</h3>
+        <p><code>EasyRTMP_SendPacket</code> 只做参数校验、音频转码、时间戳计算和入队，把帧写入环形队列后立即返回；真正的 <code>RTMP_SendPacket</code> 网络 IO 由 SDK 自己创建的推流线程完成。</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">2</span>环形缓冲 + 关键帧对齐淘汰</h3>
+        <p>队列满时自动淘汰最早的帧为新帧腾空间，并进入“等关键帧”模式：丢弃后续非 I 帧直到遇到 I 帧，避免播放器花屏。音频帧不参与等关键帧逻辑，防止纯音频推流假死。</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">3</span>三种时间戳来源自适应</h3>
+        <p>外部时间戳原样使用；时间戳为 0 时由 SDK 内部取系统时钟生成；同时用 300 帧滑窗学习真实帧间隔，识别并丢弃时间戳跳变的异常帧。</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">4</span>断线自动重连，PTS 连续</h3>
+        <p>推流线程检测到连接断开后自动重建连接：继承断线前的音视频 PTS（避免时间戳回退导致播放器丢帧）、重新下发 metadata、清空积压旧帧后继续推流。</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">5</span>音频自动转 AAC</h3>
+        <p>输入 G.711A / G.711U / G.726 时，SDK 内置 AAC 编码器自动转码为 AAC，并从第一个真实 AAC 帧的 ADTS 头锁定采样率、声道与 profile，保证 AudioSpecificConfig 与码流一致。</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">6</span>实时码率回调</h3>
+        <p>所有成功发出的包（视频 / 音频 / metadata）统一计入 1 秒窗口，每秒通过 <code>EASY_RTMP_STATE_PUSHING</code> 回调一次实时码率字符串（kbps），上层可直接做 UI 展示或自适应码率。</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">7</span>参数热更新</h3>
+        <p>推流过程中再次调用 <code>EasyRTMP_InitMetadata</code> 即走更新路径：刷新 VPS/SPS/PPS、重新解析宽高、标记等待下一个关键帧，并清空队列中的旧参数帧。</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">8</span>静音帧保活</h3>
+        <p>长时间没有音频数据时，推流线程每秒尝试发送一次内置静音帧，用于触发 metadata 与 AAC sequence header，保证纯视频流也能被播放器正常初始化音频通道。</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">9</span>工程级健壮性</h3>
+        <p>活句柄表防止二次 Release 造成 use-after-free；回调内调用 Release 由推流线程出口兜底回收；连接失败统一走 <code>RTMP_Close + RTMP_Free</code>，避免重连反复泄漏；Windows 下自动生成崩溃 dump。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 调用流程 -->
+<section id="flow" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>SDK 调用流程</h2>
+      <p>一次完整的推流生命周期：创建 → 设回调 → 连接 → 初始化参数 → 循环送帧 → 释放。中间橙色区域是运行期的高频循环。</p>
+    </div>
+
+    <figure class="figure">
+      <img class="flow-img" src="resource/img/easyrtmp-flow.png" loading="lazy" alt="EasyRTMP SDK 调用流程图" width="1081" height="775">
+      <figcaption>图 1 · EasyRTMP 调用流程：上方为一次性初始化链路，中部为运行期循环送帧与动态能力</figcaption>
+    </figure>
+
+    <div class="note info">
+      <b>顺序提示</b>
+      <p>
+        推流线程在 <code>EasyRTMP_InitMetadata</code> / <code>EasyRTMP_Init</code> 中创建，线程启动后连接与重连<b>只由推流线程管理</b>，
+        此时外部线程再调用 <code>EasyRTMP_Connect</code> 会直接返回 0。因此请按流程图顺序：<b>先 Connect（写入 URL 并建立连接），再 InitMetadata</b>；
+        或者直接用 <code>EasyRTMP_Init(handle, url, &amp;mediaInfo, bufferKSize)</code> 一次性传入 URL，由推流线程启动后自动连接。
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- 内部机制 -->
+<section id="arch" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>内部机制：数据是怎么流动的</h2>
+      <p>一条帧从业务线程进入 SDK，到变成 RTMP 包发出，中间经过四个阶段。</p>
+    </div>
+
+    <figure class="figure">
+      <svg viewBox="0 0 1080 300" role="img" aria-label="EasyRTMP 内部数据管线">
+        <defs>
+          <marker id="a2" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#0c7a4a"/>
+          </marker>
+          <marker id="a3" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="14" markerHeight="14" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f08a24"/>
+          </marker>
+        </defs>
+        <style>
+          .h{font:700 13px -apple-system,"PingFang SC",sans-serif;fill:#0c7a4a}
+          .b1{font:600 13.5px -apple-system,"PingFang SC",sans-serif;fill:#0f172a;text-anchor:middle}
+          .b2{font:12px "SFMono-Regular",Consolas,monospace;fill:#475569;text-anchor:middle}
+        </style>
+
+        <text class="h" x="20" y="30">业务线程（调用方）</text>
+        <text class="h" x="640" y="30">SDK 推流线程（内部创建）</text>
+        <line x1="612" y1="14" x2="612" y2="196" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/>
+
+        <rect x="20" y="52" width="160" height="72" rx="10" fill="#fdf0e1" stroke="#f0b877"/>
+        <text class="b1" x="100" y="82">EASY_AV_Frame</text>
+        <text class="b2" x="100" y="104">音视频原始帧</text>
+
+        <line x1="180" y1="88" x2="214" y2="88" stroke="#0c7a4a" stroke-width="3" marker-end="url(#a2)"/>
+
+        <rect x="218" y="52" width="176" height="72" rx="10" fill="#e8f8f0" stroke="#9ad9bb"/>
+        <text class="b1" x="306" y="76">SendPacket</text>
+        <text class="b2" x="306" y="96">校验 · 音频转 AAC</text>
+        <text class="b2" x="306" y="113">时间戳计算</text>
+
+        <line x1="394" y1="88" x2="428" y2="88" stroke="#0c7a4a" stroke-width="3" marker-end="url(#a2)"/>
+
+        <rect x="432" y="44" width="160" height="88" rx="10" fill="#ffffff" stroke="#0c7a4a" stroke-width="2"/>
+        <text class="b1" x="512" y="74">环形队列 SSQ</text>
+        <text class="b2" x="512" y="94">bufferKSize × 1024</text>
+        <text class="b2" x="512" y="111">满则淘汰最早的帧</text>
+
+        <line x1="592" y1="88" x2="632" y2="88" stroke="#0c7a4a" stroke-width="3" marker-end="url(#a2)"/>
+
+        <rect x="636" y="52" width="150" height="72" rx="10" fill="#e8f8f0" stroke="#9ad9bb"/>
+        <text class="b1" x="711" y="76">SSQ_GetData</text>
+        <text class="b2" x="711" y="96">出队 · 空则休眠</text>
+        <text class="b2" x="711" y="113">30ms</text>
+
+        <line x1="786" y1="88" x2="816" y2="88" stroke="#0c7a4a" stroke-width="3" marker-end="url(#a2)"/>
+
+        <rect x="820" y="52" width="150" height="72" rx="10" fill="#e8f8f0" stroke="#9ad9bb"/>
+        <text class="b1" x="895" y="76">FLV 封装</text>
+        <text class="b2" x="895" y="96">metadata / avcC</text>
+        <text class="b2" x="895" y="113">AAC sequence</text>
+
+        <line x1="895" y1="124" x2="895" y2="164" stroke="#0c7a4a" stroke-width="3" marker-end="url(#a2)"/>
+
+        <rect x="820" y="168" width="150" height="56" rx="10" fill="#0c7a4a"/>
+        <text class="b1" x="895" y="192" style="fill:#fff">RTMP_SendPacket</text>
+        <text class="b2" x="895" y="211" style="fill:#cdeee0">→ RTMP 服务器</text>
+
+        <!-- 背压回路 -->
+        <path d="M512,132 L512,236 L306,236 L306,132" fill="none" stroke="#f08a24" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#a3)"/>
+        <rect x="342" y="222" width="136" height="28" rx="8" fill="#fdf0e1" stroke="#f0b877"/>
+        <text class="b2" x="410" y="241" style="fill:#b45309">GetBufInfo 背压</text>
+
+        <text class="b2" x="20" y="274" style="text-anchor:start">每帧入队携带 MEDIA_FRAME_INFO 头（媒体类型 / 长度 / 时间戳 / 帧序号），推流线程据此还原帧信息</text>
+      </svg>
+      <figcaption>图 2 · 业务线程与推流线程通过环形队列解耦；队列状态可通过 GetBufInfo 回读形成背压</figcaption>
+    </figure>
+
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card">
+        <h3>入队阶段（<code>EasyRTMP_SendPacket</code>）</h3>
+        <ul class="tight">
+          <li>校验连接状态与句柄释放标志，未连接返回 <code>Easy_NotConnected(-15)</code>。</li>
+          <li>以 <code>TryLock</code> 自旋方式获取锁（每次等待 1ms），避免阻塞在推流线程持有的锁上。</li>
+          <li>校验帧指针、长度与上限（单帧最大 4MB，超限直接拒绝）。</li>
+          <li>音频为 G.711A / G.711U / G.726 时调用内置 AAC 编码器转码（8kHz / 单声道 / 16bit）。</li>
+          <li>计算毫秒时间戳并做异常检测，随后入队；队列满时返回内部标志并触发“等关键帧”。</li>
+          <li>返回 0 表示已受理；入队失败不会以错误码返回，而是内部进入丢帧等待关键帧模式。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>出队与发送阶段（推流线程）</h3>
+        <ul class="tight">
+          <li>队列为空时休眠 30ms，避免空转占用 CPU。</li>
+          <li>若 metadata 尚未初始化且当前帧是关键帧，自动从帧中解析 VPS/SPS/PPS 并补齐 NAL 头。</li>
+          <li>视频帧封装为 FLV VideoTag：关键帧前置 VPS/SPS/PPS，SEI 独立透传，非关键帧仅带 NALU。</li>
+          <li>音频帧封装为 FLV AudioTag：ADTS 头自动剥离，sequence header 全局只发一次。</li>
+          <li>发送失败累加重试计数，成功清零；连续失败或连接断开进入重连流程。</li>
+          <li>所有成功发出的字节计入码率窗口，每秒回调一次实时码率。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 时间戳 -->
+<section id="ts" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>时间戳生成机制</h2>
+      <p>时间戳是推流 SDK 最容易出问题的地方。EasyRTMP 把“外部给的”和“自己算的”两条路径分开处理，并在推流侧再做一层同步收敛。</p>
+    </div>
+
+    <div class="grid g3">
+      <div class="card">
+        <h3><span class="tag">模式 A</span>外部时间戳</h3>
+        <p>调用方在 <code>EASY_AV_Frame</code> 中填入 <code>u32TimestampSec</code> / <code>u32TimestampUsec</code>，SDK 换算为毫秒时间戳并原样作为 DTS 使用。若同时提供 <code>u32PTS</code>，则按 <code>CTS = PTS − DTS</code> 写入 FLV，支持 B 帧。</p>
+      </div>
+      <div class="card">
+        <h3><span class="tag">模式 B</span>内部自动生成</h3>
+        <p>两个时间戳字段都为 0 时，SDK 取系统时钟（Windows 用 <code>easy_gettimeofday</code>，Linux 用 <code>gettimeofday</code>）生成时间戳，并标记为内部时间戳，后续按帧间隔累加 PTS，不再依赖系统时钟抖动。</p>
+      </div>
+      <div class="card">
+        <h3><span class="tag">模式 C</span>帧间隔学习</h3>
+        <p>SDK 用 300 帧环形数组统计真实平均帧间隔（视频 <code>fVideoPTSIncrement</code>、音频 <code>fAudioPTSIncrement</code>），用于生成 PTS 和识别异常帧。视频偏差超过 ±2 倍帧间隔、音频超过 16 倍即判定为异常帧并丢弃，连续两次异常才重置学习窗口。</p>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3>PTS 生成规则</h3>
+        <ul class="tight">
+          <li><b>视频</b>：内部时间戳模式下，PTS 按学习到的帧间隔累加；帧间隔非法（≤0 或 &gt;1000ms）时回落到 40ms（即 25fps）。</li>
+          <li><b>音频</b>：按 <code>1024 × 1000 ÷ 采样率</code> 累加，小数部分单独累积并在满 1ms 时进位，避免 44.1kHz 这类非整数间隔长期累积误差。</li>
+          <li><b>音视频同步</b>：当视频与音频 PTS 相差超过 5 个帧间隔时，视频 PTS 按半个帧间隔向音频靠拢，渐进收敛而不是硬跳变。</li>
+          <li><b>重连继承</b>：重连前保存音视频 PTS，新建连接后继承，避免 PTS 回退到 0 造成播放器丢帧或整段音频被丢弃。</li>
+          <li><b>溢出保护</b>：时间戳达到 2160000000ms（约 25 天）视为异常，清零并丢弃该帧。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>关键帧与 metadata 的时序控制</h3>
+        <ul class="tight">
+          <li>metadata（<code>@setDataFrame / onMetaData</code>）在首个视频帧或首个音频帧到来时下发，全局只发一次。</li>
+          <li>AAC sequence header 同样只发一次；采样率、声道、profile 从第一个<b>真实</b> AAC 帧的 ADTS 头解析并锁定。</li>
+          <li>静音帧只用于触发 metadata 与 sequence header，<b>不发送其数据</b>，避免与真实码流参数不一致导致解码器报错。</li>
+          <li>参数更新后进入“等待关键帧”状态：非关键帧直接丢弃，直到下一个 I 帧才恢复发送。</li>
+          <li>关键帧会自动携带 VPS/SPS/PPS；SEI 独立透传（上限 1024 字节，长度异常则放弃）。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 缓冲区 -->
+<section id="buffer" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>缓冲区与背压</h2>
+      <p>缓冲区大小决定“网络抖动时能扛多久”。队列满时 SDK 不会阻塞调用方，而是淘汰旧帧保证新帧进入，因此<b>延时不会无限累积</b>。</p>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>缓冲区规格</h3>
+        <div class="kv">
+          <div><span>配置参数</span><b>bufferKSize（KB）</b></div>
+          <div><span>合法范围</span><b>128 – 4096</b></div>
+          <div><span>越界处理</span><b>自动回落为 1024</b></div>
+          <div><span>队列结构</span><b>环形缓冲（读写指针）</b></div>
+          <div><span>单帧上限</span><b>4MB（超限拒绝）</b></div>
+          <div><span>音频缓冲</span><b>128KB 转码缓冲</b></div>
+          <div><span>发送缓冲</span><b>推流线程 4MB</b></div>
+          <div><span>状态查询</span><b>EasyRTMP_GetBufInfo</b></div>
+        </div>
+        <div class="note">
+          <b>淘汰策略</b>
+          <p>队列满 → 逐帧删除最早的帧直到腾出当前帧所需空间 → 进入等关键帧模式（丢弃非 I 帧直到遇到 I 帧）。纯音频帧不参与等关键帧，避免音频被永久丢弃。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>缓冲区估算器</h3>
+        <p style="margin-bottom:14px">按平均码率估算当前 bufferKSize 能缓存的时长与帧数，便于决定是否需要上层主动降码率或丢帧。</p>
+        <div class="calc">
+          <div>
+            <div class="field">
+              <label>平均码率 <b><span id="v-br">2048</span> kbps</b></label>
+              <input type="range" id="br" min="256" max="8192" step="64" value="2048">
+            </div>
+            <div class="field">
+              <label>bufferKSize <b><span id="v-buf">1024</span> KB</b></label>
+              <input type="range" id="buf" min="128" max="4096" step="64" value="1024">
+            </div>
+            <div class="field">
+              <label>视频帧率 <b><span id="v-fps">25</span> fps</b></label>
+              <input type="range" id="fps" min="5" max="60" step="1" value="25">
+            </div>
+          </div>
+          <div class="result">
+            <div class="row"><span>可缓存时长</span><b id="r-sec">4.0 s</b></div>
+            <div class="row"><span>约可容纳</span><b id="r-frames">100 帧</b></div>
+            <div class="row"><span>平均帧大小</span><b id="r-size">10.2 KB</b></div>
+            <div class="gauge"><i id="r-bar" style="width:25%"></i></div>
+            <div style="font-size:12.5px;color:var(--text-3)">条形表示相对 4096KB 上限的占用比例</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section id="scenes" class="psec alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>应用场景</h2>
+      <p>EasyRTMP 只负责「把帧推出去」，采集与编码由调用方完成，因此可以嵌进任何能拿到音视频帧的设备与程序里。</p>
+    </div>
+    <div class="grid g3">
+      <div class="card sc">
+        <h3><svg class="sc-ico b" viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="6.5" y="1.8" width="11" height="20.4" rx="2.8"/><path class="w" d="M10.3 8.6l4.6 2.9-4.6 2.9z"/></svg>移动直播推流</h3>
+        <p>Android / iOS 采集摄像头与麦克风，编码后交给 SDK 推送；发送接口不阻塞采集线程，弱网下由环形缓冲与自动重连兜底。</p>
+      </div>
+      <div class="card sc">
+        <h3><svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="6" y="6" width="12" height="12" rx="2.2"/><rect class="w" x="9.6" y="9.6" width="4.8" height="4.8" rx="1"/><path class="s1" d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>IPC 与嵌入式设备上云</h3>
+        <p>海思 hisiv100–hisiv600、arm-fsl 等嵌入式 Linux 平台可直接交叉编译，把设备编码输出推到 RTMP 服务器，是嵌入式推流最常见的落地方式。</p>
+      </div>
+      <div class="card sc">
+        <h3><svg class="sc-ico b" viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="2.5" y="3.5" width="19" height="13" rx="2.2"/><path class="w" d="M10.2 7.2l4.6 2.8-4.6 2.8z"/><path class="s1" d="M8.5 21h7M12 16.5V21"/></svg>桌面录屏与会议直播</h3>
+        <p>Windows / macOS 下采集屏幕、应用窗口或摄像头画面，作为直播源推送，配合自动重连保证长时间开播。</p>
+      </div>
+      <div class="card sc">
+        <h3><svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M3 7.4h13l-2.5-2.5 1.5-1.5L20 8.4l-5 5-1.5-1.5 2.5-2.5H3z"/><path class="i2" d="M21 16.6H8l2.5 2.5-1.5 1.5L4 15.6l5-5 1.5 1.5-2.5 2.5h13z"/></svg>视频网关与协议转换</h3>
+        <p>把 RTSP 流、本地文件或其他来源的码流重新封装为 RTMP 推送，上游设备不必改造，典型的 RTSP 转 RTMP 网关场景。</p>
+      </div>
+      <div class="card sc">
+        <h3><svg class="sc-ico b" viewBox="0 0 24 24" aria-hidden="true"><circle class="i1" cx="12" cy="12" r="2.6"/><path class="s1" d="M8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14"/></svg>移动终端与户外作业</h3>
+        <p>4G / 5G 网络下的车载、无人机、执法记录仪等终端，断线自动重连并继承 PTS，避免时间戳回退导致播放器丢帧。</p>
+      </div>
+      <div class="card sc">
+        <h3><svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M12 2.2l7.6 2.8v6c0 4.9-3.2 9.2-7.6 10.6-4.4-1.4-7.6-5.7-7.6-10.6V5z"/><path class="sw" d="M8.6 11.9l2.5 2.5 4.4-4.7"/></svg>长时间稳定运行</h3>
+        <p>连接失败与重连统一回收资源，活句柄表防止二次 Release，Windows 下自动生成崩溃 dump，适合需要长期在线的推流服务。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 平台 -->
+<section id="platform" class="psec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>平台与规格</h2>
+      <p>同一套源码，跨平台编译；接口与行为在各平台保持一致。无论是 Windows 推流、Android RTMP 推流、iOS RTMP 推流，还是海思、ARM 上的嵌入式推流，都用同一组接口。</p>
+    </div>
+
+    <div class="grid g4">
+      <div class="card"><h3>Windows</h3><p>x86 / x64，Visual Studio 工程（<code>libEasyRTMP.sln</code>），导出 <code>__stdcall</code> 接口，内置崩溃 dump，适合桌面录屏与 Windows 推流程序。</p></div>
+      <div class="card"><h3>Linux</h3><p>x86 / x64 / gnueabihf，以及海思 hisiv100–hisiv600、arm-fsl 等嵌入式平台，<code>Buildit</code> 一键编译，是最常见的嵌入式推流落地方案。</p></div>
+      <div class="card"><h3>Android</h3><p>NDK 构建（<code>jni/Android.mk</code>），提供 JNI 封装与 Java 层调用接口，Android RTMP 推流可直接复用上层采集与编码模块。</p></div>
+      <div class="card"><h3>iOS / macOS</h3><p>支持 Apple 平台编译，线程与锁在 <code>__MACH__</code> 下走 pthread 分支，iOS RTMP 推流与 macOS 录屏共用同一套源码。</p></div>
+    </div>
+
+    <table style="margin-top:18px">
+      <thead><tr><th style="width:180px">项目</th><th>规格</th></tr></thead>
+      <tbody>
+        <tr><td>视频编码</td><td>H.264（FLV CodecID 7）、H.265 / HEVC（FLV CodecID 12，扩展封装）</td></tr>
+        <tr><td>音频编码</td><td>输入 AAC / G.711A / G.711U / G.726；非 AAC 自动转码为 AAC（Android 除外）</td></tr>
+        <tr><td>协议</td><td>RTMP（基于 librtmp），支持自定义超时与缓冲时长</td></tr>
+        <tr><td>发送模式</td><td>异步：业务线程入队 + 独立推流线程发送</td></tr>
+        <tr><td>缓冲队列</td><td>128–4096KB 可配环形缓冲，满队列淘汰旧帧并等待关键帧</td></tr>
+        <tr><td>时间戳</td><td>外部时间戳 / 内部生成 / 帧间隔学习三模式，300 帧滑窗，异常帧检测</td></tr>
+        <tr><td>重连</td><td>自动重连，继承 PTS，重发 metadata，清空积压帧</td></tr>
+        <tr><td>可观测性</td><td>6 类状态事件回调、每秒实时码率回调、缓冲区占用查询、内部日志回调</td></tr>
+      </tbody>
+    </table>
+    
+</section>
+
+
+</main>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-contact" id="contact">
+      <div class="fc-about">
+        <img class="foot-logo" src="resource/img/logo-alpha.png" alt="EasyDarwin">
+        <p>EasyDarwin 是个社区，本着为社会创造价值的理念，从流媒体音视频的行业角度出发，能干多少就干多少！为大家提供丰富的行业产品聚合，让大家在纷繁复杂的行业产品中，能选择到属于自己的高性价比的产品和内容。</p>
+        <p>为帮助用户更高效地解决技术需求与问题，EasyDarwin 推出线下快速响应服务，通过面对面支持，大幅提升问题解决效率。</p>
+        <button class="fc-more" id="svcMore" type="button">了解线下服务详情 <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="fc-contact">
+        <h4>联系我们</h4>
+        <ul class="fc-list">
+          <li><span>开发资料</span><div><a href="https://github.com/EasyDarwin" target="_blank" rel="noopener">Github</a><small>源码、Issue 与 Release</small></div></li>
+          <li><span>视频教程</span><div><a href="https://space.bilibili.com/3546839548692857" target="_blank" rel="noopener">B站</a><small>EasyDarwin 官方账号</small></div></li>
+          <li><span>合作咨询</span><div>188-5511-5353<small>Tel &amp; WeChat</small></div></li>
+          <li><span>社区服务</span><div>安徽合肥高新区<small>线下快速响应技术支持</small></div></li>
+        </ul>
+      </div>
+      <div class="fc-qr">
+        <figure><img src="resource/img/contact/wechat-mp.jpg" alt="EasyDarwin 微信公众号二维码" loading="lazy"><figcaption>微信公众号</figcaption></figure>
+        <figure><img src="resource/img/contact/wechat-channels.png" alt="EasyDarwin 微信视频号二维码" loading="lazy"><figcaption>微信视频号</figcaption></figure>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Copyright © 2026 EasyDarwin · 皖ICP备14018369号</span>
+      <span><a href="https://www.easydarwin.org/p/aboutus.html" target="_blank" rel="noopener">关于我们</a>　·　<a href="https://www.easydarwin.org/p/agreement.html" target="_blank" rel="noopener">用户协议</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== Service modal ===== -->
+<div class="modal" id="svcModal" role="dialog" aria-modal="true" aria-labelledby="svcTitle">
+  <div class="modal-panel">
+    <button class="modal-close" type="button" aria-label="关闭">×</button>
+    <span class="eyebrow">On-site Service</span>
+    <h3 id="svcTitle">线下快速响应服务</h3>
+    <p class="modal-lead">为帮助用户更高效地解决技术需求与问题，EasyDarwin 推出线下快速响应服务，通过面对面支持，大幅提升问题解决效率。具体服务模式如下：</p>
+    <div class="svc-grid">
+      <div class="svc-card">
+        <span class="svc-tag">方式一</span>
+        <h4>需求方前往 EasyDarwin 团队所在地<br>（安徽合肥高新区）</h4>
+        <dl>
+          <div><dt>技术服务费</dt><dd><b>¥2000</b> 元 / 人 / 天</dd></div>
+          <div><dt>服务内容</dt><dd>安排专职人员全程接待，进行需求对接与调试支持</dd></div>
+          <div><dt>食宿安排</dt><dd>需求方人员的食宿费用由 EasyDarwin 团队承担</dd></div>
+        </dl>
+      </div>
+      <div class="svc-card">
+        <span class="svc-tag">方式二</span>
+        <h4>EasyDarwin 团队前往需求方所在地<br>（中国任意一 / 二 / 三线城市）</h4>
+        <dl>
+          <div><dt>技术服务费</dt><dd><b>¥2500</b> 元 / 人 / 天</dd></div>
+          <div><dt>服务内容</dt><dd>派遣专职人员赴需求方现场进行技术支持与调试</dd></div>
+          <div><dt>差旅食宿</dt><dd>EasyDarwin 团队差旅及食宿费用自理</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="modal-foot">如有需要，欢迎联系进一步沟通具体安排。<br><b>188-5511-5353</b>（Tel &amp; WeChat）</div>
+  </div>
+</div>
+
+
+
+<script>
+/* ============ Header / menu ============ */
+const header = document.getElementById('header');
+const navLinks = document.getElementById('navLinks');
+const toggle = document.getElementById('menuToggle');
+window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 60), {passive:true});
+toggle.addEventListener('click', () => { toggle.classList.toggle('open'); navLinks.classList.toggle('open'); });
+navLinks.addEventListener('click', e => { if (e.target.tagName === 'A') { toggle.classList.remove('open'); navLinks.classList.remove('open'); } });
+
+/* ============ Sub nav scroll spy ============ */
+const subLinks = document.querySelectorAll('.subnav a');
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) subLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+  });
+}, {rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('.psec[id]').forEach(s => spy.observe(s));
+
+/* ============ Service modal ============ */
+const svcModal = document.getElementById('svcModal');
+document.getElementById('svcMore').addEventListener('click', () => svcModal.classList.add('open'));
+svcModal.addEventListener('click', e => {
+  if (e.target === svcModal || e.target.closest('.modal-close')) svcModal.classList.remove('open');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') svcModal.classList.remove('open'); });
+
+/* ============ Reveal ============ */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); ro.unobserve(en.target); } });
+}, {threshold:.08, rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ============ 缓冲区估算器 ============ */
+(function(){
+  const br = document.getElementById('br'), buf = document.getElementById('buf'), fps = document.getElementById('fps');
+  if (!br) return;
+  function update(){
+    const kbps = +br.value, kb = +buf.value, f = +fps.value;
+    const bytes = kb * 1024;
+    const sec = bytes * 8 / (kbps * 1000);
+    const frameSize = kbps * 1000 / 8 / f;
+    const frames = Math.floor(bytes / frameSize);
+    document.getElementById('v-br').textContent = kbps;
+    document.getElementById('v-buf').textContent = kb;
+    document.getElementById('v-fps').textContent = f;
+    document.getElementById('r-sec').textContent = sec.toFixed(1) + ' s';
+    document.getElementById('r-frames').textContent = frames + ' 帧';
+    document.getElementById('r-size').textContent = (frameSize / 1024).toFixed(1) + ' KB';
+    document.getElementById('r-bar').style.width = Math.min(100, kb / 4096 * 100) + '%';
+  }
+  [br, buf, fps].forEach(el => el.addEventListener('input', update));
+  update();
+})();
+
+/* ============ 代码复制 ============ */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const el = document.getElementById(btn.getAttribute('data-target'));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(el.innerText).then(() => {
+        btn.textContent = '已复制';
+        setTimeout(() => { btn.textContent = '复制'; }, 1500);
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>
