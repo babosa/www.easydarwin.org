@@ -210,7 +210,6 @@ header.scrolled{background:rgba(255,255,255,.94);border-bottom-color:var(--line)
 .hw-serie .hw-body{padding:24px 26px 26px;display:flex;flex-direction:column;gap:15px;min-width:0}
 .hw-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .hw-title h4{font-size:19px}
-.hw-badge{font:700 11px var(--mono);padding:3px 8px;border-radius:5px;background:var(--green-soft);color:#0b8b52}
 /* 型号卡：推流网关 */
 .hw-models{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .hw-model{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s,box-shadow .25s,transform .25s}
@@ -225,7 +224,7 @@ header.scrolled{background:rgba(255,255,255,.94);border-bottom-color:var(--line)
 .hw-kpi span{font-size:11.5px;color:var(--muted)}
 .hw-kv{margin:0;display:grid;gap:6px;font-size:13px;line-height:1.65}
 .hw-kv div{display:flex;gap:9px}
-.hw-kv dt{flex:0 0 52px;color:#84988c}
+.hw-kv dt{flex:0 0 84px;white-space:nowrap;color:#84988c}
 .hw-kv dd{margin:0;color:var(--ink)}
 /* 对比表 */
 .hw-compare{margin-top:24px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
@@ -238,6 +237,9 @@ header.scrolled{background:rgba(255,255,255,.94);border-bottom-color:var(--line)
 .hw-table thead th{background:var(--mist);font:650 11.5px var(--mono);color:var(--muted);white-space:nowrap}
 .hw-table tbody th{font-weight:700;white-space:nowrap;color:var(--ink)}
 .hw-table tbody th span{display:block;font:600 11.5px var(--mono);color:var(--c);margin-top:2px}
+.hw-table tbody th a{display:block;color:inherit;text-decoration:none;transition:color .2s}
+.hw-table tbody th a:hover{color:var(--c)}
+.hw-table tbody th a:hover span{text-decoration:underline}
 .hw-table td.mono{font-family:var(--mono);font-weight:700;color:var(--c);white-space:nowrap}
 /* 单品大卡：上云网关 */
 .hw-single{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
@@ -251,6 +253,7 @@ header.scrolled{background:rgba(255,255,255,.94);border-bottom-color:var(--line)
 .hw-mod p{margin:0;font-size:13px;color:var(--muted);line-height:1.75}
 .hw-scene{display:flex;flex-wrap:wrap;gap:6px}
 .hw-scene span{font-size:12.5px;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--c) 7%,#fff);border:1px solid color-mix(in srgb,var(--c) 22%,#fff);color:var(--ink)}
+.hw-model h4 a:hover,.hw-serie h4 a:hover,.hw-single h4 a:hover{color:var(--c)}
 /* 硬件图片：点击查看大图 */
 .hw-photo::after{content:"";position:absolute;right:10px;bottom:10px;width:28px;height:28px;border-radius:9px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2363776d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M20 20l-5-5'/%3E%3C/svg%3E") center/15px no-repeat;border:1px solid var(--line);box-shadow:0 2px 8px rgba(8,40,28,.08);opacity:.78;pointer-events:none;transition:opacity .2s,border-color .2s}
 .hw-photo:hover::after{opacity:1;border-color:var(--green)}
@@ -652,12 +655,12 @@ document.getElementById('toolGrid').innerHTML = TOOLS.map(t => {
 /* ============ Data: hardware ============ */
 const HW = [
   {id:'ai', no:'01', name:'AI 智能分析网关', meta:'3 个系列 · 9 个型号', c:'#7c5cff', type:'series',
-   lead:'把深度学习算法直接跑在设备侧，对接入的视频图像做人、车、物、行为实时检测并上报识别结果，支持语音告警播放。选型看三件事：算力（TOPS）、接入路数与算法库。',
-   stats:[['3','系列'],['9','型号'],['6–32','TOPS 算力'],['4–32','接入路数']],
+   lead:'把深度学习算法直接跑在设备侧，对接入的视频图像做人、车、物、行为实时检测并上报识别结果，支持语音告警播放。选型看三件事：算力（TOPS @INT8）、接入路数与算法库。',
+   stats:[['3','系列'],['9','型号'],['6–32','TOPS @INT8 算力'],['4–32','接入路数']],
    series:[
-    {name:'AI 智能分析网关 V4', badge:'常用', img:'ai-v4',
+    {name:'AI 智能分析网关 V4', img:'ai-v4', href:'hw-ai-v4.html',
      desc:'内置近 40 种 AI 深度学习算法，包括客流统计、周界入侵、着装规范检测、行为分析等；硬件性能高、速度快、功耗低、易安装易维护。',
-     specs:[['算力','RK3588 · 6 TOPS'],['芯片','8 核 ARM A53 2.3GHz'],['内存','8GB DDR'],['解码','H.265 / H.264 / AV1 / VP9 / AVS2，最高 8K60FPS'],['编码','H.264 / H.265，最高 8K30FPS'],['场景','智慧校园 / 智慧小区 / 智慧园区 / 智慧工厂 / 智慧楼宇']],
+     specs:[['算力','RK3588 · 6 TOPS @INT8'],['芯片','8 核 ARM A53 2.3GHz'],['内存','8GB DDR'],['解码','H.265 / H.264 / AV1 / VP9 / AVS2，最高 8K@60fps'],['编码','H.264 / H.265，最高 8K@30fps'],['场景','智慧校园 / 智慧小区 / 智慧园区 / 智慧工厂 / 智慧楼宇']],
      models:{head:['型号版本','视频处理能力'], rows:[['4 路版','支持 4 路 1080P 高清视频全流程处理'],['8 路版','支持 8 路 1080P 高清视频全流程处理']]},
      algo:{title:'算法库 · 6 大类近 40 种算法', groups:[
       ['人体事件',['区域人数统计','客流统计','区域人数异常','区域人数不足','区域人数超员']],
@@ -666,7 +669,7 @@ const HW = [
       ['车辆事件',['车辆检测','车牌识别','车辆结构化','车辆违停','电瓶车检测']],
       ['消防事件',['烟火检测','消防车通道占用','室内消防逃生通道占用']],
       ['其他检测',['摄像头异常位移']]]}},
-    {name:'AI 智能分析网关 V7', badge:'常用', img:'ai-v7',
+    {name:'AI 智能分析网关 V7', img:'ai-v7', href:'hw-ai-v7.html',
      desc:'基于深度学习技术的智能边缘计算产品，提供网络摄像机接入能力与多算法融合；面向不同行业提供不同算法包，为解决方案提供商、集成商与代理商提供场景化的智慧终端。',
      specs:[['芯片','RK3576 4×Cortex-A72 + 4×Cortex-A53，主频 2.2GHz'],['算力','6 TOPS @INT8'],['存储','DDR4 4GB + eMMC 32G（最高可选 16GB DDR / 128G eMMC）'],['接入','8 路 1080P@25fps 实时视频分析'],['算法包','通用安防 / 明厨亮灶 / 智慧工地 / 智慧安监'],['定位','行业解决方案提供商、集成商、代理商']],
      algo:{title:'算法库 · 可任意搭配 + 行业算法仓', groups:[
@@ -680,16 +683,16 @@ const HW = [
       ['行业算法仓 · 消防警戒',['烟雾','火焰','消防设施检测','室内消防通道占用','消防车通道占用']],
       ['行业算法仓 · 生产安监',['安全帽','工服','反光衣','火焰','烟雾','消防设施检测','周界入侵']],
       ['行业算法仓 · 智慧社区',['电瓶车入电梯','火焰','烟雾','消防设施检测','垃圾满溢','垃圾暴露','高空抛物']]]}},
-    {name:'AI 智能分析网关 V8', badge:'常用', img:'ai-v8',
+    {name:'AI 智能分析网关 V8', img:'ai-v8', href:'hw-ai-v8.html',
      desc:'硬件、软件与智能分析技术集于一身的边缘计算设备，集成视频解码、数据传输、存储与智能算法；采用国产化高性能计算芯片，可实时处理多路高清视频流，广泛用于工业安全、园区 / 社区安防与城市治理。',
-     specs:[['芯片','国产化高性能 ARM 计算芯片'],['算力','6 / 16 / 32 TOPS 三档'],['接入','4 / 8 / 16 / 32 路实时视频分析'],['扩展','SG32 支持 M.2 SATA3.0 SSD(2242)×1 与 TF 卡座×1'],['场景','工业安全 / 园区与社区安防 / 城市治理'],['交付','开箱即用，异常行为实时告警']],
+     specs:[['芯片','国产化高性能 ARM 计算芯片'],['算力','6 / 16 / 32 TOPS @INT8 三档'],['接入','4 / 8 / 16 / 32 路实时视频分析'],['扩展','SG32 支持 M.2 SATA3.0 SSD(2242)×1 与 TF 卡座×1'],['场景','工厂车间 / 园区周界 / 智慧社区 / 城市治理 / 校园安全 / 施工现场'],['交付','开箱即用，异常行为实时告警']],
      models:{head:['型号','主芯片','算力','内存 / 存储','接入路数'], rows:[
-      ['TS-AIBOX-RK4','ARM 8 核 4×A72 + 4×A53 2.2GHz','6 TOPS','DDR4 4GB / eMMC 32G','4 路'],
-      ['TS-AIBOX-RK8','ARM 8 核 4×A72 + 4×A53 2.2GHz','6 TOPS','DDR4 8GB / eMMC 64G','8 路'],
-      ['TS-AIBOX-RK16','ARM 4×A76 + 4×A55 2.4GHz','6 TOPS','DDR4 8GB / eMMC 128G','16 路'],
-      ['TS-AIBOX-SG8','ARM A53 8 核 1.6GHz','16 TOPS','16GB / 32GB eMMC','8 路'],
-      ['TS-AIBOX-SG16','ARM A53 8 核 1.6GHz','16 TOPS','16GB / 32GB eMMC','16 路'],
-      ['TS-AIBOX-SG32','八核 ARM A53 2.3GHz','32 TOPS','16GB LPDDR4 / 64GB eMMC','32 路']]},
+      ['TS-AIBOX-RK4','ARM 8 核 4×A72 + 4×A53 2.2GHz','6 TOPS @INT8','DDR4 4GB / eMMC 32G','4 路'],
+      ['TS-AIBOX-RK8','ARM 8 核 4×A72 + 4×A53 2.2GHz','6 TOPS @INT8','DDR4 8GB / eMMC 64G','8 路'],
+      ['TS-AIBOX-RK16','ARM 4×A76 + 4×A55 2.4GHz','6 TOPS @INT8','DDR4 8GB / eMMC 128G','16 路'],
+      ['TS-AIBOX-SG8','ARM A53 8 核 1.6GHz','16 TOPS @INT8','16GB / 32GB eMMC','8 路'],
+      ['TS-AIBOX-SG16','ARM A53 8 核 1.6GHz','16 TOPS @INT8','16GB / 32GB eMMC','16 路'],
+      ['TS-AIBOX-SG32','八核 ARM A53 2.3GHz','32 TOPS @INT8','16GB LPDDR4 / 64GB eMMC','32 路']]},
      algo:{title:'算法库 · 18 种检测算法', groups:[['检测算法',['火焰检测','烟雾检测','室内通道堵塞','未戴安全帽','玩手机 / 携带手机','抽烟','非机动车乱摆放','电瓶车检测','打电话','跌倒 / 摔倒 / 倒地','未穿反光衣','人数与规定不符','区域入侵（周界入侵 / 人员越界）','区域人数超限','摄像头异常（被遮挡 / 不清晰）','人员徘徊检测','攀爬','人员长时间滞留']]]}}
    ]},
 
@@ -697,10 +700,10 @@ const HW = [
    lead:'把网络摄像机或本地视频源统一接入，做多协议互转与推流，并可作为 GB28181 客户端注册到平台；一路设备同时输出多种协议，兼顾直播推流、协议转换与录像回放。选型看四件事：接入路数、总码率、输出协议种数与录像介质；需要一台设备同时承担接入、录像回看、电子地图、AI 诊断与平台级联时，选 x86 型整机 EasyCVR-1000M64DCH。',
    stats:[['6','型号'],['16–64','接入路数'],['30–1000','Mbit 总码率'],['7 / 10','种输出协议']],
    models:[
-    {name:'16 路 4G 视频（推流）网关', model:'EasyNVR-30M16ACH-4G', img:'push-16-4g',
+    {name:'16 路 4G 视频（推流）网关', model:'EasyNVR-30M16ACH-4G', img:'push-16-4g', href:'hw-nvr-16-4g.html',
      kpi:[['16 路','接入'],['30 Mbit','总码率'],['7 种','输出协议']],
      note:'自带 4G 全网通与串口透传，插卡即可把现场 IPC 推到云端。',
-     kv:[['存储','512G TF 卡录像'],['网络','4G 全网通 + 1×100Mbit'],['音频','3.5mm LINE IN'],['机身','130×83×31mm / 210g']],
+     kv:[['存储（选配）','1×512GB TF卡'],['网络','4G 全网通 + 1×100Mbit'],['音频','3.5mm LINE IN'],['机身','130×83×31mm / 210g']],
      funcs:[
       ['多协议互转与推流','支持 RTSP / RTMP / RTP / HTTP-FLV / UDP-TS / HLS，RTSP 转 RTMP 推流，HLS 输出、WebRTC 配置及 RTSP 推流（仅 S40 以上流媒体服务器支持）'],
       ['通道设置与视频源搜索','配置各通道视频源、推流地址、录像与 HLS 开关、截图；ONVIF 搜索 IPC 摄像头及本地视频文件，支持通道预览与带宽显示'],
@@ -708,10 +711,10 @@ const HW = [
       ['云台控制与分屏直播','兼容 ONVIF 云台控制、预置位 1-32 及巡航；支持 4 / 9 / 16 分屏'],
       ['录像回放与点播管理','本地存储支持录像存储、回放与 TS 格式下载（仅限部分型号）；点播支持上传音视频文件、生成播放链接及轮播（仅限部分设备）'],
       ['系统配置与远程管理','密码修改、串口透传（TCP client）、系统升级、备份恢复、格式化、定时重启、定时推流、接口认证等；支持远程改参与回放录像']]},
-    {name:'16 路视频（推流）网关', model:'EasyNVR-30M16ACH', img:'push-16',
+    {name:'16 路视频（推流）网关', model:'EasyNVR-30M16ACH', img:'push-16', href:'hw-nvr-16.html',
      kpi:[['16 路','接入'],['30 Mbit','总码率'],['7 种','输出协议']],
      note:'带模拟音频输入的 16 路推流器，桌面机身，TF 卡本地录像。',
-     kv:[['存储','512G TF 卡录像'],['网络','1×100Mbit 以太网'],['音频','3.5mm LINE IN'],['机身','270×215×44mm / 1027g']],
+     kv:[['存储（选配）','1×512GB TF卡'],['网络','1×100Mbit'],['音频','3.5mm LINE IN'],['机身','270×215×44mm / 1027g']],
      funcs:[
       ['多协议互转与推流','支持 RTSP / RTMP / RTP / HTTP-FLV / UDP-TS / HLS，RTSP 转 RTMP 推流，HLS 输出、WebRTC 配置及 RTSP 推流（仅 S40 以上流媒体服务器支持）'],
       ['通道设置与视频源搜索','设置各通道 RTSP 视频源地址、推流地址、录像开关、HLS 开关、截图按钮；搜索支持 ONVIF 协议的 IPC 摄像头及本地视频文件，提供通道预览、拉流与推流带宽显示'],
@@ -719,10 +722,10 @@ const HW = [
       ['云台控制与分屏直播','兼容 ONVIF 云台控制、预置位 1-32 及巡航；支持 4 / 9 / 16 分屏'],
       ['录像回放与点播管理','本地存储支持录像存储、回放与 TS 格式下载（仅限部分型号）；点播支持上传音视频文件、生成播放链接及轮播（仅限部分设备）'],
       ['系统配置与远程管理','密码修改、串口透传、GPS 文件下载、系统升级、格式化、定时重启、定时推流、接口认证等；支持远程修改设备参数，远程回放设备录像']]},
-    {name:'20 路视频（推流）网关', model:'EasyNVR-40M20CH', img:'push-20',
+    {name:'20 路视频（推流）网关', model:'EasyNVR-40M20CH', img:'push-20', href:'hw-nvr-20.html',
      kpi:[['20 路','接入'],['40 Mbit','总码率'],['10 种','输出协议']],
-     note:'输出协议增至 10 种，可加装 16TB 硬盘做录像与点播。',
-     kv:[['存储','1×16TB 硬盘录像'],['网络','1×100Mbit 以太网'],['编码','H.264 / H.265'],['机身','270×216×45mm / 1051g']],
+     note:'输出协议增至 10 种，可选配 16TB 硬盘做录像与点播。',
+     kv:[['存储（选配）','1×16TB 硬盘'],['网络','1×100Mbit'],['编码','H.264 / H.265'],['机身','270×216×45mm / 1051g']],
      funcs:[
       ['多协议互转与推流','RTSP / RTMP / HTTP-FLV / UDP-TS / HLS 多协议互转推流设备，可应用于 RTSP 转 RTMP 推流'],
       ['通道设置与视频源搜索','设置各通道 RTSP 视频源地址、推流地址、录像开关、HLS 开关、截图按钮；提供 ONVIF 搜索按钮、通道画面预览、拉流带宽和推流带宽显示、高级设置；搜索支持 ONVIF 协议的 IPC 摄像头及本地视频文件（本地视频文件需加装硬盘）'],
@@ -730,10 +733,10 @@ const HW = [
       ['云台控制与分屏直播','兼容所有支持 ONVIF 协议的云台控制，可控制带云台的 IPC 摄像机，设置巡航点、预置位 1-32；支持 4 分屏、9 分屏和 16 分屏设置'],
       ['录像回放与点播管理','支持视频流存储、回放和视频下载，下载录像格式为 TS 文件（需本地存储支持）；点播需加装硬盘，可上传本地音视频文件、生成播放链接并设置多个视频文件轮播（仅限部分设备支持）'],
       ['系统配置与远程管理','密码修改、串口透传、GPS 文件下载、系统升级、格式化、定时重启、定时推流、接口认证等；支持远程修改设备参数，远程回放设备录像']]},
-    {name:'32 路视频（推流）网关', model:'EasyNVR-50M32CH', img:'push-32',
+    {name:'32 路视频（推流）网关', model:'EasyNVR-50M32CH', img:'push-32', href:'hw-nvr-32.html',
      kpi:[['32 路','接入'],['50 Mbit','总码率'],['10 种','输出协议']],
      note:'输出含 WebRTC，监控视频可直接在浏览器实时查看。',
-     kv:[['存储','1×最大 16T 硬盘录像'],['网络','1×100Mbit 以太网'],['编码','H.264 / H.265'],['机身','270×216×45mm / 1051g']],
+     kv:[['存储（选配）','1×16TB 硬盘'],['网络','1×100Mbit'],['编码','H.264 / H.265'],['机身','270×216×45mm / 1051g']],
      funcs:[
       ['多协议互转与推流','RTSP 转 RTMP 推流，支持 RTSP / RTMP / RTP / HTTP-FLV / UDP-TS / HLS；本款输出协议含 WebRTC（监控视频可通过链接在 WebRTC 在线播放器实时查看）'],
       ['通道设置与视频源搜索','设置各通道 RTSP 视频源地址、推流地址、录像开关、HLS 开关、截图按钮；提供 ONVIF 搜索按钮、通道画面预览、拉流带宽和推流带宽显示、高级设置；搜索支持 ONVIF 协议的 IPC 摄像头及本地视频文件，并将局域网内支持 ONVIF 协议的 IPC 摄像头显示在列表中'],
@@ -741,10 +744,10 @@ const HW = [
       ['云台控制与分屏直播','兼容所有支持 ONVIF 协议的云台控制，可控制带云台的 IPC 摄像机，设置巡航点、预置位 1-32；支持 4 分屏、9 分屏和 16 分屏设置（分屏直播不支持轮询、轮播）'],
       ['录像回放与点播管理','支持视频流存储、回放和视频下载，下载录像格式为 TS 文件（需加装硬盘）；点播可上传本地音视频文件、生成播放链接并设置多个视频文件轮播（20 路以上（除 24 路外）推流器支持，需加装硬盘）'],
       ['系统配置与远程管理','密码修改、串口透传、GPS 文件下载、系统升级、格式化、定时重启、定时推流、接口认证等；支持远程修改设备参数，远程回放设备录像']]},
-    {name:'33 路双网口视频（推流）网关', model:'EasyNVR-200M33DCH', img:'push-33',
+    {name:'33 路双网口视频（推流）网关', model:'EasyNVR-200M33DCH', img:'push-33', href:'hw-nvr-33.html',
      kpi:[['33 路','接入'],['200 Mbit','总码率'],['10 种','输出协议']],
-     note:'双千兆网口支持 2 个网段，四核 A55 2GHz + 2GB 内存。',
-     kv:[['存储','1×最大 16T 硬盘录像'],['网络','2×10/100/1000Mbit 双网口'],['编码','H.264 / H.265'],['机身','270×216×45mm / 1051g']],
+     note:'2×1000Mbit 支持 2 个网段，四核 A55 2GHz + 2GB 内存。',
+     kv:[['存储（选配）','1×16TB 硬盘'],['网络','2×1000Mbit'],['编码','H.264 / H.265'],['机身','270×216×45mm / 1051g']],
      funcs:[
       ['多协议互转与推流','RTSP 转 RTMP 推流，支持 RTSP / RTMP / RTP / HTTP-FLV / UDP-TS / HLS；本款输出协议含 WebRTC'],
       ['通道设置与视频源搜索','设置各通道 RTSP 视频源地址、推流地址、录像开关、HLS 开关、截图按钮；提供 ONVIF 搜索按钮、通道画面预览、拉流带宽和推流带宽显示、高级设置；搜索支持 ONVIF 协议的 IPC 摄像头，并将局域网内支持 ONVIF 协议的 IPC 摄像头显示在列表中'],
@@ -753,10 +756,10 @@ const HW = [
       ['录像回放与点播管理','支持视频流存储、回放和视频下载，下载录像格式为 TS 文件（需加装硬盘）；点播可上传本地音视频文件、生成播放链接并设置多个视频文件轮播（20 路以上（除 24 路外）推流器支持，需加装硬盘）'],
       ['系统配置与远程管理','密码修改、串口透传、GPS 文件下载、系统升级、格式化、定时重启、定时推流、接口认证等；支持远程修改设备参数，远程回放设备录像'],
       ['双网口与网段应用','支持 2 个网段；eth0 外网口、eth1 内网口，eth0 的 IP 可直接用搜索工具搜索到；支持 http ts 转 udp、信号自动定时切换']]},
-    {name:'x86 型视频（推流）网关', model:'EasyCVR-1000M64DCH', img:'edge-cvr',
-     kpi:[['64 路','接入'],['1000 Mbit','总码率'],['x86','处理器平台']],
+    {name:'x86 型视频（推流）网关', model:'EasyCVR-1000M64DCH', img:'edge-cvr', href:'hw-easycvr-64.html',
+     kpi:[['64 路及以上','接入'],['2000 Mbit','总码率'],['x86','处理器平台']],
      note:'软硬一体的 x86 整机：多协议设备接入、转码分发、云端录像、检索回看、智能告警与平台级联一机完成，支持 7×24 小时不间断稳定运行。',
-     kv:[['处理器','Intel 赛扬 N2840 / 酷睿第 5 代 i3 / i5 / i7'],['内存','DDR3L-1333/1600MHz 插槽 ×1（最大 8G）'],['存储','1×mSATA-SSD + 1×2.5 寸 SATA SSD/HDD'],['网络','2×千兆网卡 + 可选内置 WiFi 双天线'],['系统','Windows 7 / 10、Linux、Windows Server'],['机身','168×127×50mm / 约 1.2kg / 铝合金外壳']],
+     kv:[['处理器','Intel 赛扬 N2840 / 酷睿第 5 代 i3 / i5 / i7'],['内存','DDR3L-1333/1600MHz 插槽 ×1（最大 8G）'],['存储','1×mSATA-SSD + 1×2.5 寸 SATA SSD/HDD（选配）'],['网络','2×1000Mbit + 可选内置 WiFi 双天线'],['系统','Linux、Windows 7 / 10、Windows Server'],['机身','168×127×50mm / 约 1.2kg / 铝合金外壳']],
      funcs:[
       ['多协议设备接入','支持 RTSP / RTMP / HTTP / ONVIF 拉流、RTMP 推流，海康 SDK、大华 SDK 手动添加，以及 GB28181、海康 EHOME、部标 JT/T 808-2019、GA/T 1400、GB35114 国密协议主动注册接入；支持 ONVIF 探测、通道过滤、白名单 / 黑名单'],
       ['视频调阅与多屏播放','直播观看支持暂停、静音、解码切换、主子码流切换、画面拉伸、截图、录制、云台控制、电子放大、全屏；支持单 / 4 / 9 / 16 分屏及定时轮播、一键关闭、加载上次播放记录；支持分享视频链接、CDN、iframe 调用、扫码观看'],
@@ -768,22 +771,22 @@ const HW = [
       ['平台级联与配置','支持国标级联、1400 级联及平台上下级级联；可配置地图（天地图 / 百度地图）、消息推送、转码、流量统计、内核端口、开关项等'],
       ['运维管理与授权','日志展示、操作记录、加密机授权记录、功能搜索、版本信息；支持加密机、加密狗、Pem 三种授权方式；提供 EasyShark 网络抓包、EasyNTS 上云网关插件及 API 接口文档']]}
    ],
-   compare:{title:'型号参数对比', note:'前 5 款支持 ONVIF 设备发现、H.264 / H.265 编码、1080P 最大输入分辨率、DC-12V 供电与 0～70℃ 工作温度；EasyCVR-1000M64DCH 为 x86 整机，按接入路数（64 路）与总码率（1000 Mbit）选型',
-    head:['型号','接入路数','总码率','输入协议','输出协议','录像存储','网络接口','尺寸 / 重量 / 供电'],
+   compare:{title:'型号参数对比', note:'前 5 款支持 ONVIF 设备发现、H.264 / H.265 编码、1080P 最大输入分辨率、DC-12V 供电与 0～70℃ 工作温度；EasyCVR-1000M64DCH 为 x86 整机，按接入路数（64 路及以上）与总码率（2000 Mbit）选型',
+    head:['型号','接入路数','总码率','输入协议','输出协议','存储（选配）','网络接口','尺寸 / 重量 / 供电'],
     rows:[
-     ['16 路 4G 版','EasyNVR-30M16ACH-4G','16 路','30 Mbit','RTSP / RTMP / RTP / UDP-TS / HTTP-FLV','HTTP-FLV / RTSP / RTMP / WS-FLV / WS-RAW / ONVIF / GB28181（7 种）','512G TF 卡','4G 全网通 + 1×100Mbit','130×83×31mm / 210g / DC-12V'],
-     ['16 路','EasyNVR-30M16ACH','16 路','30 Mbit','RTSP / RTMP / RTP / UDP-TS / HTTP-FLV','HTTP-FLV / RTSP / RTMP / WS-FLV / WS-RAW / ONVIF / GB28181（7 种）','512G TF 卡','1×100Mbit','270×215×44mm / 1027g / DC-12V'],
+     ['16 路 4G 版','EasyNVR-30M16ACH-4G','16 路','30 Mbit','RTSP / RTMP / RTP / UDP-TS / HTTP-FLV','HTTP-FLV / RTSP / RTMP / WS-FLV / WS-RAW / ONVIF / GB28181（7 种）','1×512GB TF卡','4G 全网通 + 1×100Mbit','130×83×31mm / 210g / DC-12V'],
+     ['16 路','EasyNVR-30M16ACH','16 路','30 Mbit','RTSP / RTMP / RTP / UDP-TS / HTTP-FLV','HTTP-FLV / RTSP / RTMP / WS-FLV / WS-RAW / ONVIF / GB28181（7 种）','1×512GB TF卡','1×100Mbit','270×215×44mm / 1027g / DC-12V'],
      ['20 路','EasyNVR-40M20CH','20 路','40 Mbit','HTTP / RTSP / RTMP / RTMPS / RTP / UDP-TS','HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / ONVIF / WEBRTC / GB28181（10 种）','1×16TB 硬盘','1×100Mbit','270×216×45mm / 1051g / DC-12V'],
-     ['32 路','EasyNVR-50M32CH','32 路','50 Mbit','HTTP / RTSP / RTMP / RTP / UDP-TS','HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / WEBRTC / ONVIF / GB28181（10 种）','1×最大 16T 硬盘','1×100Mbit','270×216×45mm / 1051g / DC-12V'],
-     ['33 路双网口','EasyNVR-200M33DCH','33 路','200 Mbit','HTTP / RTSP / RTMP / RTP / UDP-TS','HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / WEBRTC / ONVIF / GB28181（10 种）','1×最大 16T 硬盘','2×10/100/1000Mbit 双网口','270×216×45mm / 1051g / DC-12V'],
-     ['x86 型','EasyCVR-1000M64DCH','64 路','1000 Mbit','RTSP / RTMP / HTTP / ONVIF + 海康 / 大华 SDK + 私有协议主动注册','平台分发（直播 / 录像 / 级联）','本地硬盘 + 对象云存储','2×千兆网卡','168×127×50mm / 约 1.2kg / DC-12V']]}},
+     ['32 路','EasyNVR-50M32CH','32 路','50 Mbit','HTTP / RTSP / RTMP / RTP / UDP-TS','HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / WEBRTC / ONVIF / GB28181（10 种）','1×16TB 硬盘','1×100Mbit','270×216×45mm / 1051g / DC-12V'],
+     ['33 路双网口','EasyNVR-200M33DCH','33 路','200 Mbit','HTTP / RTSP / RTMP / RTP / UDP-TS','HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / WEBRTC / ONVIF / GB28181（10 种）','1×16TB 硬盘','2×1000Mbit','270×216×45mm / 1051g / DC-12V'],
+     ['x86 型','EasyCVR-1000M64DCH','64 路及以上','2000 Mbit','RTSP / RTMP / HTTP / ONVIF + 海康 / 大华 SDK + 私有协议主动注册','平台分发（直播 / 录像 / 级联）','本地硬盘 + 对象云存储','2×1000Mbit','168×127×50mm / 约 1.2kg / DC-12V']]}},
 
   {id:'cloud', no:'03', name:'设备上云网关', meta:'1 款整机', c:'#d9822b', type:'single',
    lead:'支持全网通 4G 高速接入的工业级联网终端，内置 EasyNTS 穿透软件，无需复杂配置即可一键实现摄像机的远程访问与控制，把分散点位汇聚到视频管理平台集中统一管理。',
    stats:[['4G','全网通'],['CAT4','3GPP R9'],['12–24V','宽电压'],['-20~70℃','工作温度']],
-   title:'EasyNTS 上云网关（4G 版）', img:'cloud-nts',
+   title:'EasyNTS 上云网关（4G 版）', img:'cloud-nts', href:'hw-easynts-4g.html',
    desc:'插卡即通、上云无忧：无需公网 IP、无需改动路由器，户外与分散点位也能稳定接入视频管理平台。',
-   specs:[['主芯片','MT7628N，3GPP Release 9 CAT4，16MB Flash / 64MB DDR'],['蜂窝','4G 全网通（移动 / 电信 / 联通），LTE-FDD 下行 150Mbps / 上行 50Mbps，LTE-TDD 下行 130Mbps / 上行 35Mbps'],['接口','1×10/100Mbps RJ45 网口，4G 天线 1 路（50Ω，SMA 内孔），2 个 DC 座子 1 进 1 出'],['供电','宽电压 DC 12~24V 输入和输出'],['SIM','外置 1 个 SIM 卡（SIMCOM-A7600C 或其他 LTE 芯片）'],['环境','工作 -20℃~70℃、存储 -40℃~85℃、湿度 5%~95%（非凝结）']],
+   specs:[['主芯片','MT7628N，3GPP Release 9 CAT4，16MB Flash / 64MB DDR'],['蜂窝','4G 全网通（移动 / 电信 / 联通），LTE-FDD 下行 150Mbps / 上行 50Mbps，LTE-TDD 下行 130Mbps / 上行 35Mbps'],['接口','1×100Mbit，4G 天线 1 路（50Ω，SMA 内孔），2 个 DC 座子 1 进 1 出'],['供电','宽电压 DC 12~24V 输入和输出'],['SIM','外置 1 个 SIM 卡（SIMCOM-A7600C 或其他 LTE 芯片）'],['环境','工作 -20℃~70℃、存储 -40℃~85℃、湿度 5%~95%（非凝结）']],
    compat:['海康','大华','宇视','乐橙','萤石','天视通','捷高'],
    mods:[
     ['4G 全网通','支持中国移动、联通、电信 4G 网络，实现稳定高速的数据传输。'],
@@ -791,30 +794,30 @@ const HW = [
     ['设备集中管控','把分散点位汇聚到视频管理平台，实现设备的集中统一管理。'],
     ['内置穿透软件','内置 EasyNTS 穿透软件，无需复杂配置，一键实现摄像机远程访问与控制。'],
     ['适配多种摄像机','适配市面上绝大多数摄像头，主流方案兼容海康、大华、宇视、乐橙、萤石、天视通、捷高等。'],
-    ['设备远程调控','可一键实现摄像机的远程访问与控制。']],
-   scenes:['户外作业','农业种植','农业养殖','河道水库','野外文旅','森林防火','边坡监测','道路养护','临时活动','矿区安监']}
+    ['设备远程调控','可一键实现摄像机的远程访问与控制。']]
+  }
 ];
 
 /* ============ Render: hardware ============ */
 const hwPhoto = (img, alt) => '<div class="hw-photo"><img src="resource/img/hardware/' + img + '.webp" alt="' + esc(alt) + '" loading="lazy"></div>';
 const hwSpecs = list => '<dl class="hw-specs">' + list.map(k => '<div><dt>' + esc(k[0]) + '</dt><dd>' + esc(k[1]) + '</dd></div>').join('') + '</dl>';
 const hwTags = arr => '<div class="hw-tags">' + arr.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>';
-const hwScenes = arr => '<div class="hw-scene">' + arr.map(s => '<span>' + esc(s) + '</span>').join('') + '</div>';
 const hwMods = list => '<div class="hw-mods">' + list.map(m => '<div class="hw-mod"><h5>' + esc(m[0]) + '</h5><p>' + esc(m[1]) + '</p></div>').join('') + '</div>';
 const hwMtable = t => '<table class="hw-mtable"><thead><tr>' + t.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
   t.rows.map(r => '<tr>' + r.map((c, i) => '<td' + (i === 0 ? ' class="mono"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
 
+
 const hwSeries = c => '<div class="hw-series">' + c.series.map(s =>
   '<article class="hw-serie">' + hwPhoto(s.img, s.name) +
-  '<div class="hw-body"><div class="hw-title"><h4>' + esc(s.name) + '</h4>' + (s.badge ? '<span class="hw-badge">' + esc(s.badge) + '</span>' : '') + '</div>' +
+  '<div class="hw-body"><div class="hw-title"><h4>' + (s.href ? '<a href="' + s.href + '" target="_blank" rel="noopener">' + esc(s.name) + '</a>' : esc(s.name)) + '</h4>' + '</div>' +
   '<p class="hw-desc">' + esc(s.desc) + '</p>' + hwSpecs(s.specs) + (s.models ? hwMtable(s.models) : '') +
   '<details class="hw-more"><summary>' + esc(s.algo.title) + '</summary><div class="hw-algo">' +
-  s.algo.groups.map(g => '<div><h6>' + esc(g[0]) + '</h6>' + hwTags(g[1]) + '</div>').join('') + '</div></details></div></article>'
+  s.algo.groups.map(g => '<div><h6>' + esc(g[0]) + '</h6>' + hwTags(g[1]) + '</div>').join('') + '</div></details>' + '</div></article>'
 ).join('') + '</div>';
 
 const hwModels = c => '<div class="hw-models">' + c.models.map(m =>
   '<article class="hw-model">' + hwPhoto(m.img, m.name) +
-  '<div class="hw-body"><span class="hw-model-name">' + esc(m.model) + '</span><h4>' + esc(m.name) + '</h4>' +
+  '<div class="hw-body"><span class="hw-model-name">' + esc(m.model) + '</span><h4>' + (m.href ? '<a href="' + m.href + '" target="_blank" rel="noopener">' + esc(m.name) + '</a>' : esc(m.name)) + '</h4>' +
   '<div class="hw-kpi">' + m.kpi.map(k => '<div><b>' + esc(k[0]) + '</b><span>' + esc(k[1]) + '</span></div>').join('') + '</div>' +
   '<p class="hw-desc">' + esc(m.note) + '</p>' +
   '<dl class="hw-kv">' + m.kv.map(k => '<div><dt>' + esc(k[0]) + '</dt><dd>' + esc(k[1]) + '</dd></div>').join('') + '</dl>' +
@@ -823,14 +826,17 @@ const hwModels = c => '<div class="hw-models">' + c.models.map(m =>
   '</div></article>'
 ).join('') + '</div>';
 
+const hwLinks = {};
+HW.forEach(c => (c.models || []).forEach(m => { if (m.href) hwLinks[m.model] = m.href; }));
 const hwCompare = t => '<div class="hw-compare"><div class="hw-compare-head"><h4>' + esc(t.title) + '</h4><span>' + esc(t.note) + '</span></div>' +
   '<div class="hw-scroll"><table class="hw-table"><thead><tr>' + t.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
-  t.rows.map(r => '<tr><th>' + esc(r[0]) + '<span>' + esc(r[1]) + '</span></th>' +
-    r.slice(2).map((c, i) => '<td' + (i < 2 ? ' class="mono"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('') +
+  t.rows.map(r => { const inner = esc(r[0]) + '<span>' + esc(r[1]) + '</span>'; const href = hwLinks[r[1]];
+    return '<tr><th>' + (href ? '<a href="' + href + '" target="_blank" rel="noopener">' + inner + '</a>' : inner) + '</th>' +
+    r.slice(2).map((c, i) => '<td' + (i < 2 ? ' class="mono"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>'; }).join('') +
   '</tbody></table></div></div>';
 
 const hwSingle = c => '<div class="hw-single">' + hwPhoto(c.img, c.title) +
-  '<div class="hw-body"><h4>' + esc(c.title) + '</h4><p class="hw-desc">' + esc(c.desc) + '</p>' + hwSpecs(c.specs) +
+  '<div class="hw-body"><h4>' + (c.href ? '<a href="' + c.href + '" target="_blank" rel="noopener">' + esc(c.title) + '</a>' : esc(c.title)) + '</h4><p class="hw-desc">' + esc(c.desc) + '</p>' + hwSpecs(c.specs) +
   (c.compat ? '<dl class="hw-kv"><div><dt>兼容</dt><dd>' + esc(c.compat.join(' / ')) + '</dd></div></dl>' : '') +
   '</div></div>';
 
@@ -839,7 +845,7 @@ const hwPanel = c => '<div class="hw-cat" style="--c:' + c.c + '">' +
   '<ul class="hw-catstats">' + c.stats.map(s => '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></li>').join('') + '</ul></div>' +
   (c.type === 'series' ? hwSeries(c)
      : c.type === 'models' ? hwModels(c) + hwCompare(c.compare)
-     : hwSingle(c) + '<h4 class="hw-sub">核心功能</h4>' + hwMods(c.mods) + '<h4 class="hw-sub">适用场景</h4>' + hwScenes(c.scenes)) +
+     : hwSingle(c) + '<h4 class="hw-sub">核心功能</h4>' + hwMods(c.mods)) +
   '</div>';
 
 const hwTabs = document.getElementById('hwTabs');

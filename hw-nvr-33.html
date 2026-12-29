@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>33 路双网口视频（推流）网关 EasyNVR-200M33DCH｜视频（推流）网关｜EasyDarwin 硬件</title>
+<meta name="description" content="33 路双网口视频（推流）网关（EasyNVR-200M33DCH）：33 路（2×1000Mbit）推流器支持 ONVIF 设备发现、多协议视频输入输出（输入 HTTP / RTSP / RTMP / RTP / UDP-TS，输出 HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / ">
+<meta name="keywords" content="33 路双网口视频（推流）网关,EasyNVR-200M33DCH,视频（推流）网关,EasyDarwin,硬件,视频网关,AI 分析网关">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EasyDarwin 开源社区">
+<meta property="og:title" content="33 路双网口视频（推流）网关 EasyNVR-200M33DCH">
+<meta property="og:description" content="33 路 200 Mbit，2×1000Mbit 支持 2 个网段，四核 A55 2GHz + 2GB 内存。">
+<link rel="icon" href="favicon.ico">
+<script>
+var _hmt = _hmt || [];
+(function() {
+var hm = document.createElement("script");
+hm.src = "https://hm.baidu.com/hm.js?d2db72b1f8f07dc33e6ef40d91fb50d3";
+var s = document.getElementsByTagName("script")[0];
+s.parentNode.insertBefore(hm, s);
+})();
+</script>
+<style>
+/* ============ Design tokens ============ */
+:root{
+  --green:#12b76a;
+  --green-bright:#2ce6a0;
+  --green-soft:#e8f8f0;
+  --ink:#0b1a15;
+  --ink-2:#142821;
+  --paper:#ffffff;
+  --mist:#f5f8f6;
+  --line:#e2ebe6;
+  --muted:#63776d;
+  --dark:#071a13;
+  --dark-2:#0c241b;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 14px 44px rgba(8,40,28,.075);
+  --shadow-lg:0 26px 70px rgba(8,40,28,.14);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Inter,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none}
+.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
+.mono{font-family:var(--mono)}
+.section{padding:60px 0 84px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--green);border-radius:2px}
+h1,h2,h3,h4{margin:0;line-height:1.22;letter-spacing:-.025em;font-weight:750}
+.sec-title{font-size:clamp(30px,3.6vw,46px);margin:20px 0 16px}
+.sec-sub{color:var(--muted);font-size:17px;max-width:720px;margin:0;line-height:1.85}
+.sec-head{margin-bottom:52px}
+.center{text-align:center}
+.center .sec-sub{margin-inline:auto}
+.center .eyebrow::before{display:none}
+
+/* ============ Header ============ */
+header{position:fixed;inset:0 0 auto;z-index:100;color:var(--ink);background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid rgba(11,26,21,.06);transition:background .3s,box-shadow .3s,border-color .3s}
+header.scrolled{background:rgba(255,255,255,.94);border-bottom-color:var(--line);box-shadow:0 6px 26px rgba(8,40,28,.06)}
+.nav{height:72px;display:flex;align-items:center;gap:34px}
+.brand{display:flex;align-items:center;flex-shrink:0}
+.brand img{height:46px;width:auto}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links a{padding:9px 15px;border-radius:9px;font-size:15px;font-weight:600;color:var(--ink);opacity:.7;transition:opacity .2s,background .2s,color .2s}
+.nav-links a:hover,.nav-links a.active{opacity:1;background:var(--green-soft);color:var(--green)}
+.nav-cta{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.gh-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:650;color:var(--ink);background:#fff;transition:.2s}
+.gh-btn:hover{background:var(--mist);border-color:#cfe0d6}
+.gh-btn svg{width:16px;height:16px;fill:currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 22px;border-radius:11px;font-size:14.5px;font-weight:700;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 10px 26px rgba(18,183,106,.28)}
+.btn-primary:hover{background:#0da75e;box-shadow:0 14px 32px rgba(18,183,106,.38)}
+.btn-ghost{border:1px solid #cfe0d6;color:var(--ink);background:rgba(255,255,255,.75)}
+.btn-ghost:hover{background:#fff;border-color:var(--green);color:var(--green)}
+.btn-light{background:#fff;color:var(--ink);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.btn-outline{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn-outline:hover{border-color:var(--green);color:var(--green)}
+.menu-toggle{display:none;width:40px;height:40px;border-radius:10px;align-items:center;justify-content:center;color:inherit}
+.menu-toggle span{display:block;width:20px;height:2px;background:currentColor;position:relative;transition:.25s}
+.menu-toggle span::before,.menu-toggle span::after{content:"";position:absolute;left:0;width:20px;height:2px;background:currentColor;transition:.25s}
+.menu-toggle span::before{top:-6px}.menu-toggle span::after{top:6px}
+.menu-toggle.open span{background:transparent}
+.menu-toggle.open span::before{top:0;transform:rotate(45deg)}
+.menu-toggle.open span::after{top:0;transform:rotate(-45deg)}
+
+/* ============ Hero ============ */
+.hero{position:relative;background:linear-gradient(180deg,#e9f7f0 0%,#f4fbf7 55%,#fff 100%);color:var(--ink);padding:136px 0 72px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(820px 460px at 82% 6%,rgba(44,200,140,.2),transparent 68%),radial-gradient(640px 420px at 4% 88%,rgba(60,170,215,.11),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 92%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:min(1280px,calc(100% - 48px))}
+.banner-head{text-align:center;padding-bottom:56px}
+.banner-head .eyebrow::before{display:none}
+.banner-head .eyebrow{font-size:13px;letter-spacing:.18em}
+.hero h1{font-size:clamp(34px,4.6vw,66px);line-height:1.2;margin:22px 0 0;color:var(--ink);letter-spacing:-.015em}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#0d9e5c,#0aa983 55%,#0b86c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ============ Three-end chain (inside banner) ============ */
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:22px}
+.chain-step{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:24px;padding:42px 44px 38px;display:flex;flex-direction:column;gap:14px;box-shadow:0 6px 22px rgba(8,40,28,.05);transition:border-color .25s,box-shadow .25s,transform .25s}
+.chain-step:hover{border-color:rgba(18,183,106,.4);box-shadow:0 12px 30px rgba(8,40,28,.09);transform:translateY(-2px)}
+.chain-head{display:flex;align-items:center;gap:14px}
+.chain-num{font:700 13px var(--mono);color:var(--green);background:var(--green-soft);border-radius:7px;padding:5px 11px;letter-spacing:.05em}
+.chain-step h3{font-size:29px;margin:0;letter-spacing:-.01em;color:var(--ink)}
+.chain-step p{margin:0;font-size:18px;line-height:1.8;color:var(--muted)}
+.chain-parts{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:14px}
+.chain-parts a{display:block;font:600 14px var(--mono);padding:9px 16px;border-radius:8px;background:var(--mist);border:1px solid var(--line);color:#3c5648;transition:.2s}
+.chain-parts a:hover{background:var(--green-soft);border-color:rgba(18,183,106,.4);color:var(--green)}
+.chain-link{position:relative;display:flex;align-items:center;justify-content:center;min-width:124px}
+.chain-link::before{content:"";position:absolute;left:-22px;right:-22px;top:50%;border-top:1.5px dashed rgba(18,183,106,.42)}
+.chain-proto{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px;border-radius:14px;background:#f3fbf7;border:1px dashed rgba(18,183,106,.32)}
+.chain-proto span{font:700 13px var(--mono);letter-spacing:.02em;color:#0b8b52;background:rgba(18,183,106,.1);border:1px solid rgba(18,183,106,.28);border-radius:999px;padding:4px 12px;white-space:nowrap}
+
+/* ============ Products ============ */
+.products{background:var(--mist)}
+.products-head{display:flex;align-items:center;justify-content:space-between;gap:22px 44px;flex-wrap:wrap;margin-bottom:40px}
+.products-head .sec-head{margin-bottom:0;flex:1 1 400px;min-width:0}
+.products-head .sec-title{margin-bottom:0}
+.products-head .tabs{margin-bottom:0;flex:0 0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:34px}
+.tab{padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14.5px;font-weight:650;color:var(--muted);transition:.2s}
+.tab:hover{border-color:var(--green);color:var(--green)}
+.tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 8px 20px rgba(18,183,106,.24)}
+.tab .cnt{font:600 12px var(--mono);opacity:.6;margin-left:6px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(8,40,28,.025);transition:transform .3s,box-shadow .3s,border-color .3s}
+.pcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:rgba(18,183,106,.35)}
+.pcard-thumb{position:relative;display:block;aspect-ratio:16/10;background:#f0f4f2;overflow:hidden;cursor:pointer}
+.pcard-thumb img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.pcard:hover .pcard-thumb img{transform:scale(1.055)}
+.pcard-art{--a:#12b76a;--a-bg1:#eaf9f1;--a-bg2:#d7f2e4;width:100%;height:100%;padding:10px;background:radial-gradient(circle at 50% 20%,var(--a-bg1),var(--a-bg2) 78%);position:relative;overflow:hidden}
+.pcard-art.g-server{--a:#2f7de1;--a-bg1:#eef6ff;--a-bg2:#dbeaff}
+.pcard-art.g-client{--a:#8b5cf6;--a-bg1:#f7f2ff;--a-bg2:#e9defd}
+.pcard-art::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(11,26,21,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(11,26,21,.035) 1px,transparent 1px);background-size:34px 34px}
+.pcard-art img{position:relative;display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid rgba(11,26,21,.08);box-shadow:0 6px 18px rgba(8,40,28,.12)}
+.pcard:hover .pcard-art img{transform:scale(1.04)}
+.pcard-body{padding:22px;flex:1}
+.pcard-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.pcard-head h3{font-size:20px;letter-spacing:-.02em}
+.tag{font:650 11.5px var(--mono);padding:4px 9px;border-radius:6px;letter-spacing:.02em}
+.tag-device{background:#e8f4ff;color:#1769b0}
+.tag-server{background:#e8f8f0;color:#0b8b52}
+.tag-client{background:#f3ecff;color:#7248c4}
+.pcard-desc{color:var(--muted);font-size:14.5px;line-height:1.8;margin:0 0 16px;min-height:78px}
+.pcard-tech{display:flex;flex-wrap:wrap;gap:6px}
+.pcard-tech span{font:600 11.5px var(--mono);padding:5px 8px;border-radius:5px;background:var(--mist);color:#6c8177;border:1px solid var(--line)}
+.pcard-tech .tech-type{font-weight:800;font-size:12px;letter-spacing:.01em;color:var(--ink);background:var(--green-soft);border-color:rgba(18,183,106,.3)}
+.pcard.hide{display:none}
+
+/* ============ Toolbox ============ */
+.toolbox{background:#fff}
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tool{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;background:#fff;transition:.25s}
+.tool:hover{box-shadow:var(--shadow);transform:translateY(-3px);border-color:rgba(18,183,106,.3)}
+.tool .t-thumb{display:block;aspect-ratio:16/9;background:var(--mist);overflow:hidden}
+.tool .t-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.tool:hover .t-thumb img{transform:scale(1.04)}
+.tool .t-body{padding:16px 17px}
+.tool .t-body h4{font-size:16px;margin-bottom:7px}
+.tool .t-body h4 a{color:inherit}
+.tool .t-body h4 a:hover{color:var(--green)}
+.tool .t-body p{font-size:13.5px;color:var(--muted);line-height:1.7;margin:0}
+
+/* ============ Hardware ============ */
+.hardware{background:#fff;border-top:1px solid var(--line)}
+.hw-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.hw-tab{--c:var(--green);text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;display:flex;flex-direction:column;gap:9px;transition:border-color .2s,box-shadow .2s,transform .2s,background .2s}
+.hw-tab:hover{border-color:var(--c);transform:translateY(-2px)}
+.hw-tab.active{border-color:var(--c);background:color-mix(in srgb,var(--c) 6%,#fff);box-shadow:0 12px 28px color-mix(in srgb,var(--c) 16%,transparent)}
+.hw-tab-top{display:flex;align-items:center;gap:9px}
+.hw-tab-no{font:700 11.5px var(--mono);color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:5px;padding:3px 7px}
+.hw-tab-name{font-size:16.5px;font-weight:750;letter-spacing:-.015em;line-height:1.22;color:var(--ink)}
+.hw-tab-meta{font:600 12px var(--mono);color:var(--muted)}
+.hw-cathead{display:flex;align-items:flex-start;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;padding:22px 26px;border:1px solid var(--line);border-radius:var(--radius);background:var(--mist);margin-bottom:22px}
+.hw-catinfo{flex:1 1 420px;min-width:0}
+.hw-catinfo h3{font-size:22px;margin-bottom:9px}
+.hw-catinfo p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.85}
+.hw-catstats{display:flex;gap:10px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.hw-catstats li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 15px;text-align:center;min-width:86px}
+.hw-catstats b{display:block;font:750 18px var(--mono);color:var(--c);letter-spacing:-.02em}
+.hw-catstats span{font-size:12px;color:var(--muted)}
+.hw-sub{display:flex;align-items:center;gap:10px;margin:28px 0 14px;font-size:16.5px}
+.hw-sub::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--c)}
+.hw-photo{position:relative;background:#f3f6f4;overflow:hidden;cursor:zoom-in}
+.hw-photo img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:20px;object-fit:contain}
+.hw-desc{margin:0;color:var(--muted);font-size:14px;line-height:1.85}
+.hw-specs{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}
+.hw-specs div{display:flex;gap:10px;font-size:13.5px;line-height:1.7}
+.hw-specs dt{flex:0 0 44px;color:#84988c}
+.hw-specs dd{margin:0;color:var(--ink)}
+.hw-mtable{width:100%;border-collapse:collapse;font-size:13px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.hw-mtable th{background:var(--mist);font:650 11.5px var(--mono);color:var(--muted);text-align:left;padding:8px 11px;white-space:nowrap}
+.hw-mtable td{padding:9px 11px;border-top:1px solid var(--line);color:var(--ink);line-height:1.6}
+.hw-mtable td.mono{font-family:var(--mono);font-weight:700;color:var(--c);white-space:nowrap}
+.hw-more{border:1px solid var(--line);border-radius:10px;background:var(--mist);padding:0 15px}
+.hw-more summary{cursor:pointer;list-style:none;padding:12px 0;font-size:13.5px;font-weight:650;color:var(--ink);display:flex;align-items:center;gap:9px}
+.hw-more summary::-webkit-details-marker{display:none}
+.hw-more summary::before{content:"+";font:700 15px/1 var(--mono);color:var(--c)}
+.hw-more[open] summary::before{content:"–"}
+.hw-funcs{list-style:none;margin:0;padding:2px 0 15px;display:grid;gap:11px}
+.hw-funcs li b{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.hw-funcs li span{display:block;font-size:12.5px;line-height:1.75;color:var(--muted)}
+.hw-algo{display:grid;gap:12px;padding:2px 0 16px}
+.hw-algo h6{margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--c)}
+.hw-tags{display:flex;flex-wrap:wrap;gap:5px}
+.hw-tags span{font-size:12px;line-height:1.5;padding:3px 8px;border-radius:5px;background:#fff;border:1px solid var(--line);color:#55695e}
+/* 系列卡：AI 网关 */
+.hw-series{display:grid;gap:18px}
+.hw-serie{display:grid;grid-template-columns:300px minmax(0,1fr);border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.hw-serie:hover{border-color:color-mix(in srgb,var(--c) 38%,var(--line));box-shadow:var(--shadow)}
+.hw-serie .hw-photo{border-right:1px solid var(--line)}
+.hw-serie .hw-photo img{padding:26px}
+.hw-serie .hw-body{padding:24px 26px 26px;display:flex;flex-direction:column;gap:15px;min-width:0}
+.hw-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hw-title h4{font-size:19px}
+/* 型号卡：推流网关 */
+.hw-models{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.hw-model{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s,box-shadow .25s,transform .25s}
+.hw-model:hover{border-color:color-mix(in srgb,var(--c) 38%,var(--line));box-shadow:var(--shadow);transform:translateY(-3px)}
+.hw-model .hw-photo{aspect-ratio:16/9;border-bottom:1px solid var(--line)}
+.hw-model .hw-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:13px;flex:1}
+.hw-model-name{font:700 12.5px var(--mono);color:var(--c)}
+.hw-model h4{font-size:17px;line-height:1.4}
+.hw-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hw-kpi div{border:1px solid var(--line);border-radius:9px;background:var(--mist);padding:9px 6px;text-align:center}
+.hw-kpi b{display:block;font:750 15px var(--mono);color:var(--ink);letter-spacing:-.02em}
+.hw-kpi span{font-size:11.5px;color:var(--muted)}
+.hw-kv{margin:0;display:grid;gap:6px;font-size:13px;line-height:1.65}
+.hw-kv div{display:flex;gap:9px}
+.hw-kv dt{flex:0 0 84px;white-space:nowrap;color:#84988c}
+.hw-kv dd{margin:0;color:var(--ink)}
+/* 对比表 */
+.hw-compare{margin-top:24px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
+.hw-compare-head{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+.hw-compare-head h4{font-size:16px}
+.hw-compare-head span{font-size:13px;color:var(--muted)}
+.hw-scroll{overflow-x:auto}
+.hw-table{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+.hw-table th,.hw-table td{padding:12px 14px;text-align:left;border-top:1px solid var(--line);vertical-align:top;line-height:1.65}
+.hw-table thead th{background:var(--mist);font:650 11.5px var(--mono);color:var(--muted);white-space:nowrap}
+.hw-table tbody th{font-weight:700;white-space:nowrap;color:var(--ink)}
+.hw-table tbody th span{display:block;font:600 11.5px var(--mono);color:var(--c);margin-top:2px}
+.hw-table tbody th a{display:block;color:inherit;text-decoration:none;transition:color .2s}
+.hw-table tbody th a:hover{color:var(--c)}
+.hw-table tbody th a:hover span{text-decoration:underline}
+.hw-table td.mono{font-family:var(--mono);font-weight:700;color:var(--c);white-space:nowrap}
+/* 单品大卡：上云网关 */
+.hw-single{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
+.hw-single .hw-photo{border-right:1px solid var(--line);min-height:300px}
+.hw-single .hw-photo img{padding:28px}
+.hw-single .hw-body{padding:26px 28px 28px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.hw-single h4{font-size:22px}
+.hw-mods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hw-mod{border:1px solid var(--line);border-radius:var(--radius-sm);padding:15px 16px;background:#fff}
+.hw-mod h5{font-size:14.5px;margin-bottom:6px}
+.hw-mod p{margin:0;font-size:13px;color:var(--muted);line-height:1.75}
+.hw-scene{display:flex;flex-wrap:wrap;gap:6px}
+.hw-scene span{font-size:12.5px;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--c) 7%,#fff);border:1px solid color-mix(in srgb,var(--c) 22%,#fff);color:var(--ink)}
+.hw-model h4 a:hover,.hw-serie h4 a:hover,.hw-single h4 a:hover{color:var(--c)}
+/* 硬件图片：点击查看大图 */
+.hw-photo::after{content:"";position:absolute;right:10px;bottom:10px;width:28px;height:28px;border-radius:9px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2363776d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M20 20l-5-5'/%3E%3C/svg%3E") center/15px no-repeat;border:1px solid var(--line);box-shadow:0 2px 8px rgba(8,40,28,.08);opacity:.78;pointer-events:none;transition:opacity .2s,border-color .2s}
+.hw-photo:hover::after{opacity:1;border-color:var(--green)}
+.hw-light{position:fixed;inset:0;z-index:320;display:none;background:rgba(11,26,21,.88);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.hw-light.open{display:block}
+.hw-light-stage{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;cursor:grab;touch-action:none}
+.hw-light-stage.drag{cursor:grabbing}
+.hw-light-stage img{max-width:92vw;max-height:84vh;object-fit:contain;background:#fff;border-radius:10px;user-select:none;-webkit-user-drag:none;transform-origin:center;transition:transform .14s ease-out}
+.hw-light-stage.drag img{transition:none}
+.hw-light-close{position:absolute;top:18px;right:18px;z-index:2;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;transition:.2s}
+.hw-light-close:hover{background:rgba(255,255,255,.3);transform:rotate(90deg)}
+.hw-light-bar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);font-size:13px;color:rgba(255,255,255,.82);background:rgba(255,255,255,.1);border-radius:999px;padding:8px 18px}
+.hw-light-cap{color:#fff;font-weight:650}
+.hw-light-pct{font:700 12.5px var(--mono);color:#fff;background:rgba(255,255,255,.16);border-radius:6px;padding:2px 8px}
+.hw-light-btn{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center;transition:.2s}
+.hw-light-btn:hover{background:rgba(255,255,255,.32)}
+@media (hover:none),(pointer:coarse){
+  .hw-photo::after{opacity:.9}
+}
+
+/* ============ Footer ============ */
+footer{background:var(--mist);color:var(--muted);padding:56px 0 0;border-top:1px solid var(--line)}
+.foot-contact{display:flex;align-items:center;justify-content:space-between;gap:0;padding-bottom:52px}
+.fc-about{flex:0 1 auto;width:46.8%;max-width:none;margin:0;transform:translateY(-10px)}
+.fc-contact{flex:0 0 auto}
+.fc-about .foot-logo{display:block;height:104px;width:auto;margin:0 auto 30px}
+.fc-about h4,.fc-contact h4{font-size:18px;color:var(--ink);margin-bottom:18px;letter-spacing:-.01em}
+.fc-about p{font-size:14.5px;line-height:1.95;margin:0 0 14px;color:#5c7266}
+.fc-more{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:0;border:0;background:none;cursor:pointer;font:700 14px/1.6 inherit;color:var(--green);transition:gap .2s}
+.fc-more:hover{gap:9px}
+.fc-list{display:grid;gap:13px;margin:0;padding:0;list-style:none}
+.fc-list li{display:flex;gap:14px;font-size:14.5px;line-height:1.7}
+.fc-list li>span{flex:0 0 68px;color:#84988c}
+.fc-list li>div{color:var(--ink);font-weight:600}
+.fc-list a{color:var(--ink);font-weight:600;transition:color .2s}
+.fc-list a:hover{color:var(--green)}
+.fc-list small{display:block;font-weight:500;color:#7e9287;font-size:13px;margin-top:1px}
+.fc-qr{display:flex;gap:26px;justify-content:center}
+.fc-qr figure{margin:0;text-align:center}
+.fc-qr img{display:block;width:122px;height:122px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px}
+.fc-qr figcaption{margin-top:12px;font-size:14px;color:#5c7266}
+.foot-bottom{border-top:1px solid var(--line);padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#7e9287}
+.foot-bottom a:hover{color:var(--green)}
+
+/* ============ Service modal ============ */
+.modal{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(11,26,21,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.modal-panel{position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:34px 36px 30px}
+.modal-close{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:.2s}
+.modal-close:hover{background:var(--green-soft);border-color:var(--green);color:var(--green);transform:rotate(90deg)}
+.modal-panel h3{font-size:24px;margin:14px 0 12px}
+.modal-lead{color:var(--muted);font-size:15px;line-height:1.85;margin:0 0 24px}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.svc-card{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--mist);padding:22px 22px 20px}
+.svc-tag{display:inline-block;font:700 12px var(--mono);letter-spacing:.06em;color:var(--green);background:#fff;border:1px solid rgba(18,183,106,.25);border-radius:6px;padding:3px 8px}
+.svc-card h4{font-size:16px;line-height:1.55;margin:12px 0 16px;letter-spacing:-.01em}
+.svc-card dl{margin:0;display:grid;gap:12px}
+.svc-card dt{font-size:13px;color:#84988c;margin-bottom:2px}
+.svc-card dd{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink)}
+.svc-card dd b{color:var(--green);font-size:16px}
+.modal-foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.85;color:var(--muted)}
+.modal-foot b{color:var(--ink)}
+
+
+/* ============ Reveal ============ */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+/* ============ Responsive ============ */
+@media (max-width:1080px){
+  .nav-links{gap:0}.nav-links a{padding:9px 10px;font-size:14px}
+  .chain-link{min-width:112px}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .tool-grid{grid-template-columns:repeat(2,1fr)}
+  .hw-tabs{grid-template-columns:repeat(2,1fr)}
+  .hw-models{grid-template-columns:repeat(2,1fr)}
+  .hw-mods{grid-template-columns:repeat(2,1fr)}
+  .hw-serie{grid-template-columns:240px minmax(0,1fr)}
+  .hw-serie .hw-photo img{padding:18px}
+  .hw-single{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+  .fc-about{width:46%}
+  .fc-qr{gap:18px}
+  .fc-qr img{width:104px;height:104px}
+}
+@media (max-width:860px){
+  .section{padding:48px 0 64px}
+  .nav-links{position:absolute;top:72px;left:0;right:0;display:none;flex-direction:column;align-items:stretch;gap:2px;padding:14px 24px 20px;background:rgba(255,255,255,.98);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(8,40,28,.08)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 14px;font-size:15px}
+  .menu-toggle{display:flex;margin-left:auto}
+  .gh-btn{display:none}
+  .hero{padding:114px 0 50px}
+  .banner-head{padding-bottom:38px}
+  .products-head{margin-bottom:30px}
+  .chain{grid-template-columns:1fr;gap:0}
+  .chain-link{padding:18px 0;min-width:0}
+  .chain-link::before{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:1.5px dashed rgba(18,183,106,.42)}
+  .chain-proto{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%;padding:10px}
+  .foot-contact{flex-direction:column;align-items:flex-start;gap:36px}
+  .fc-about{width:100%;transform:none}
+  .hw-serie,.hw-single{grid-template-columns:1fr}
+  .hw-serie .hw-photo{border-right:0;border-bottom:1px solid var(--line);aspect-ratio:16/9}
+  .hw-single .hw-photo{border-right:0;border-bottom:1px solid var(--line);min-height:0;aspect-ratio:16/9}
+  .hw-serie .hw-photo img,.hw-single .hw-photo img{padding:20px}
+  .hw-specs{grid-template-columns:1fr}
+  .hw-cathead{padding:18px 20px}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 32px)}
+  .hero h1{font-size:29px;margin-top:14px}
+  .chain-step{padding:24px 22px 22px}
+  .chain-step h3{font-size:21px}
+  .chain-step p{font-size:15px}
+  .chain-parts a{font-size:12.5px;padding:5px 11px}
+  .pgrid,.tool-grid{grid-template-columns:1fr}
+  .hw-tabs,.hw-models,.hw-mods{grid-template-columns:1fr}
+  .hw-catstats{width:100%}
+  .hw-catstats li{flex:1 1 calc(50% - 10px);min-width:0}
+  .pcard-desc{min-height:0}
+  .fc-qr{gap:18px}
+  .fc-qr img{width:108px;height:108px}
+  .fc-list li>span{flex-basis:62px}
+  .svc-grid{grid-template-columns:1fr}
+  .modal{padding:16px}
+  .modal-panel{padding:28px 22px 24px}
+  .modal-panel h3{font-size:21px}
+  .sec-head{margin-bottom:34px}
+}
+
+/* ============ Hardware detail page ============ */
+html{scroll-padding-top:132px}
+.dhero{padding:112px 0 54px;background:linear-gradient(180deg,#eef8f3 0%,#f7fbf9 46%,#fff 100%);position:relative;overflow:hidden}
+.dhero::before{content:"";position:absolute;inset:0;background:radial-gradient(760px 420px at 88% 0%,rgba(44,200,140,.16),transparent 66%);pointer-events:none}
+.dhero .wrap{position:relative;z-index:2}
+.dcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:22px}
+.dcrumb a{color:var(--muted);transition:color .2s}
+.dcrumb a:hover{color:var(--c)}
+.dcrumb i{font-style:normal;opacity:.45}
+.dcrumb span{color:var(--ink)}
+.dhero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:44px;align-items:center}
+.dhero-cat{display:inline-flex;align-items:center;gap:9px;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.dhero-cat::before{content:"";width:20px;height:2px;border-radius:2px;background:var(--c)}
+.dhero h1{font-size:clamp(28px,3.3vw,42px);line-height:1.24;margin:14px 0 0;letter-spacing:-.02em}
+.dhero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.dhero-model{font:700 12.5px var(--mono);color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border:1px solid color-mix(in srgb,var(--c) 26%,#fff);border-radius:7px;padding:4px 9px}
+.dhero-lead{font-size:16px;line-height:1.9;color:var(--muted);margin:16px 0 0;max-width:640px}
+.dkpis{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0 0;padding:0}
+.dkpis li{border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(255,255,255,.88);padding:12px 10px;text-align:center}
+.dkpis b{display:block;font:750 15px var(--mono);color:var(--c);letter-spacing:-.02em;white-space:nowrap}
+.dkpis span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.dactions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.dhero-photo{aspect-ratio:4/3;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);background:#f3f6f4}
+.dhero-photo img{padding:38px}
+.dnav{position:sticky;top:72px;z-index:70;background:rgba(255,255,255,.94);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dnav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.dnav .wrap::-webkit-scrollbar{display:none}
+.dnav a{position:relative;flex:0 0 auto;padding:15px 15px 13px;font-size:14.5px;font-weight:650;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s}
+.dnav a:hover{color:var(--ink)}
+.dnav a.active{color:var(--c);border-bottom-color:var(--c)}
+.dsec{padding:58px 0}
+.dsec.alt{background:var(--mist)}
+.dsec-head{margin-bottom:30px}
+.dsec-title{font-size:clamp(24px,2.6vw,32px);margin:12px 0 0}
+.dsec-note{margin:10px 0 0;color:var(--muted);font-size:14.5px;max-width:780px;line-height:1.85}
+.dh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dcard{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:22px 24px 24px}
+.dcard-no{display:inline-block;font:700 11.5px var(--mono);color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:6px;padding:3px 7px}
+.dcard h3{font-size:17px;margin:12px 0 8px}
+.dcard p{margin:0;color:var(--muted);font-size:14px;line-height:1.85}
+.dfuncs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dfunc{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 12px;padding:20px 22px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff}
+.dfunc-n{font:700 12.5px/1.7 var(--mono);color:var(--c)}
+.dfunc h4{font-size:16px}
+.dfunc p{margin:6px 0 0;font-size:13.8px;line-height:1.85;color:var(--muted)}
+.dspecs{margin:0;border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dspecs > div{display:grid;grid-template-columns:126px minmax(0,1fr);gap:14px;padding:15px 22px;border-top:1px solid var(--line);font-size:14px;line-height:1.7}
+.dspecs > div:nth-child(1),.dspecs > div:nth-child(2){border-top:0}
+.dspecs > div:nth-child(odd){border-right:1px solid var(--line)}
+.dspecs dt{color:var(--muted)}
+.dspecs dd{margin:0;color:var(--ink)}
+.dtablebox{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
+.dtablebox .hw-scroll{padding:0}
+.dtablebox .hw-table{min-width:960px}
+.hw-table tbody tr.cur{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.hw-table tbody tr.cur th{color:var(--c)}
+.hw-table tbody th a{display:block;color:inherit;text-decoration:none;transition:color .2s}
+.hw-table tbody th a:hover{color:var(--c)}
+.hw-table tbody th a:hover span{text-decoration:underline}
+.dmtable{width:100%;min-width:700px}
+.dmtable td{font-size:13px}
+.dmtable td:first-child{font-family:var(--mono);font-weight:700;color:var(--c);white-space:nowrap}
+.dalgo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dalgo-grp{border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;padding:16px 18px}
+.dalgo-grp h4{font-size:14.5px;margin-bottom:11px}
+.dcompat-tags span{font-size:13px;padding:6px 14px}
+.dcompat{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
+.dcompat > span:first-child{font-size:13.5px;font-weight:700;color:var(--muted)}
+.dcompat .hw-tags span{font-size:12.5px;padding:4px 10px}
+.drel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.drel-card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s,box-shadow .25s,transform .25s}
+.drel-card:hover{border-color:color-mix(in srgb,var(--c) 40%,var(--line));box-shadow:var(--shadow);transform:translateY(-3px)}
+.drel-photo{position:relative;aspect-ratio:16/9;background:#f3f6f4;border-bottom:1px solid var(--line);overflow:hidden}
+.drel-photo img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:18px;object-fit:contain}
+.drel-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:9px;flex:1}
+.drel-model{font:700 12px var(--mono);color:var(--c)}
+.drel-body h4{font-size:16.5px}
+.drel-body p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.8}
+.dcta{padding:8px 0 70px}
+.dcta-box{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(120deg,#f1faf5,#ffffff 62%);padding:28px 32px}
+.dcta-box h3{font-size:21px;margin-top:12px}
+.dcta-box p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.dcta-actions{display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:1080px){
+  .dhero-grid{gap:28px}
+  .dalgo{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .dhero{padding:98px 0 40px}
+  .dhero-grid{grid-template-columns:1fr;gap:26px}
+  .dhero-photo{order:-1;aspect-ratio:16/10}
+  .dhero-photo img{padding:22px}
+  .dkpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dh-grid,.dfuncs{grid-template-columns:1fr}
+  .dspecs{grid-template-columns:1fr}
+  .dspecs > div:nth-child(odd){border-right:0}
+  .dspecs > div:nth-child(2){border-top:1px solid var(--line)}
+  .drel{grid-template-columns:1fr}
+  .dalgo{grid-template-columns:1fr}
+  .dcta-box{padding:22px}
+}
+</style>
+</head>
+<body class="detail" style="--c:#2f7de1">
+
+<header id="header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="EasyDarwin 首页"><img src="resource/img/logo-nav.png" alt="EasyDarwin"></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">首页</a>
+      <a href="index.html#products">产品</a>
+      <a href="index.html#hardware" class="active">硬件</a>
+      <a href="index.html#toolbox">开源工具</a>
+      <a href="#contact">联系我们</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="gh-btn" href="https://github.com/EasyDarwin" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Github
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="打开菜单"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="dhero" id="top">
+  <div class="wrap">
+    <nav class="dcrumb" aria-label="面包屑">
+      <a href="index.html">首页</a><i>/</i><a href="index.html#hardware">硬件</a><i>/</i><a href="index.html#hardware">视频（推流）网关</a><i>/</i><span>33 路双网口视频（推流）网关</span>
+    </nav>
+    <div class="dhero-grid">
+      <div>
+        <span class="dhero-cat">Video Streaming Gateway</span>
+        <h1>33 路双网口视频（推流）网关</h1>
+        <div class="dhero-meta"><span class="dhero-model">EasyNVR-200M33DCH</span></div>
+        <p class="dhero-lead">33 路（2×1000Mbit）推流器支持 ONVIF 设备发现、多协议视频输入输出（输入 HTTP / RTSP / RTMP / RTP / UDP-TS，输出 HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / WEBRTC / ONVIF / GB28181）、H.264 / H.265 编码、最大 200 Mbit 总码率，配备 2×1000Mbit 并支持 2 个网段，支持 1×16TB 硬盘（选配）、远程升级与远程管理。</p>
+        <ul class="dkpis">
+          <li><b>33 路</b><span>接入</span></li>
+          <li><b>200 Mbit</b><span>总码率</span></li>
+          <li><b>10 种</b><span>输出协议</span></li>
+          <li><b>2×1000Mbit</b><span>网口</span></li>
+        </ul>
+        <div class="dactions">
+          <a class="btn btn-primary" href="#contact">咨询与样机申请</a>
+          <a class="btn btn-ghost" href="#related">同类硬件</a>
+        </div>
+      </div>
+      <div class="hw-photo dhero-photo"><img src="resource/img/hardware/push-33.webp" alt="33 路双网口视频（推流）网关"></div>
+    </div>
+  </div>
+</section>
+
+<nav class="dnav" aria-label="页面导航">
+  <div class="wrap">
+    <a href="#highlights" class="active">产品亮点</a>
+    <a href="#funcs">核心功能</a>
+    <a href="#specs">规格参数</a>
+    <a href="#models">型号对比</a>
+    <a href="#related">相关硬件</a>
+  </div>
+</nav>
+
+
+<section class="dsec" id="highlights">
+  <div class="wrap">
+    <div class="dsec-head"><span class="eyebrow">Highlights</span><h2 class="dsec-title">产品亮点</h2></div>
+    <div class="dh-grid">
+      <article class="dcard"><span class="dcard-no">01</span><h3>2×1000Mbit · 双网段</h3><p>支持 2 个网段；eth0 外网口、eth1 内网口，eth0 的 IP 可直接用搜索工具搜索到。</p></article>
+      <article class="dcard"><span class="dcard-no">02</span><h3>四核 A55 · 2GB 内存</h3><p>四核心 A55 2GHz（ARM 架构）CPU、2GB 内存，2×1000Mbit。</p></article>
+      <article class="dcard"><span class="dcard-no">03</span><h3>33 路 · 200 Mbit</h3><p>全系最高 33 路视频接入、200 Mbit 总码率。</p></article>
+      <article class="dcard"><span class="dcard-no">04</span><h3>http ts 转 udp</h3><p>支持 http ts 转 udp、信号自动定时切换；输出协议含 WebRTC。</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="dsec alt" id="funcs">
+  <div class="wrap">
+    <div class="dsec-head"><span class="eyebrow">Features</span><h2 class="dsec-title">核心功能</h2></div>
+    <div class="dfuncs">
+      <article class="dfunc"><span class="dfunc-n">01</span><div><h4>多协议互转与推流</h4><p>RTSP 转 RTMP 推流，支持 RTSP / RTMP / RTP / HTTP-FLV / UDP-TS / HLS；本款输出协议含 WebRTC</p></div></article>
+      <article class="dfunc"><span class="dfunc-n">02</span><div><h4>通道设置与视频源搜索</h4><p>设置各通道 RTSP 视频源地址、推流地址、录像开关、HLS 开关、截图按钮；提供 ONVIF 搜索按钮、通道画面预览、拉流带宽和推流带宽显示、高级设置；搜索支持 ONVIF 协议的 IPC 摄像头，并将局域网内支持 ONVIF 协议的 IPC 摄像头显示在列表中</p></div></article>
+      <article class="dfunc"><span class="dfunc-n">03</span><div><h4>GB28181 平台接入</h4><p>通道视频作为 GB28181 客户端注册到 GB28181 服务器；填写 SIP 服务器地址、SIP 传输协议、SIP 传输 ID 以及 SIP 服务器域等参数</p></div></article>
+      <article class="dfunc"><span class="dfunc-n">04</span><div><h4>云台控制与分屏直播</h4><p>兼容所有支持 ONVIF 协议的云台控制，可控制带云台的 IPC 摄像机，设置巡航点、预置位 1-32；支持 4 分屏、9 分屏和 16 分屏设置</p></div></article>
+      <article class="dfunc"><span class="dfunc-n">05</span><div><h4>录像回放与点播管理</h4><p>支持视频流存储、回放和视频下载，下载录像格式为 TS 文件（需加装硬盘）；点播可上传本地音视频文件、生成播放链接并设置多个视频文件轮播（20 路以上（除 24 路外）推流器支持，需加装硬盘）</p></div></article>
+      <article class="dfunc"><span class="dfunc-n">06</span><div><h4>系统配置与远程管理</h4><p>密码修改、串口透传、GPS 文件下载、系统升级、格式化、定时重启、定时推流、接口认证等；支持远程修改设备参数，远程回放设备录像</p></div></article>
+      <article class="dfunc"><span class="dfunc-n">07</span><div><h4>双网口与网段应用</h4><p>支持 2 个网段；eth0 外网口、eth1 内网口，eth0 的 IP 可直接用搜索工具搜索到；支持 http ts 转 udp、信号自动定时切换</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="dsec" id="specs">
+  <div class="wrap">
+    <div class="dsec-head"><span class="eyebrow">Specifications</span><h2 class="dsec-title">规格参数</h2></div>
+    <dl class="dspecs">
+      <div><dt>接入路数</dt><dd>33 路</dd></div>
+      <div><dt>总码率</dt><dd>200 Mbit</dd></div>
+      <div><dt>输出协议</dt><dd>HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / WEBRTC / ONVIF / GB28181（10 种）</dd></div>
+      <div><dt>输入协议</dt><dd>HTTP / RTSP / RTMP / RTP / UDP-TS</dd></div>
+      <div><dt>视频编码</dt><dd>H.264 / H.265</dd></div>
+      <div><dt>音频</dt><dd>输入编码 AAC / G.711 / MP3 / MP2 / OPUS；输出编码 AAC</dd></div>
+      <div><dt>存储（选配）</dt><dd>1×16TB 硬盘</dd></div>
+      <div><dt>网络</dt><dd>2×1000Mbit</dd></div>
+      <div><dt>CPU</dt><dd>四核心 A55 2GHz（ARM 架构）</dd></div>
+      <div><dt>内存</dt><dd>2GB</dd></div>
+      <div><dt>机身</dt><dd>270×216×45mm / 1051g</dd></div>
+      <div><dt>供电</dt><dd>DC-12V</dd></div>
+      <div><dt>工作温度</dt><dd>0～70℃</dd></div>
+      <div><dt>设备发现</dt><dd>ONVIF 设备发现</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="dsec alt" id="models">
+  <div class="wrap">
+    <div class="dsec-head"><span class="eyebrow">Models</span><h2 class="dsec-title">型号对比</h2><p class="dsec-note">全系支持 ONVIF 设备发现、H.264 / H.265 编码、1080P 最大输入分辨率、DC-12V 供电与 0～70℃ 工作温度；EasyCVR 为 x86 整机，按接入路数（64 路及以上）与总码率（2000 Mbit）选型</p></div>
+    <div class="dtablebox"><div class="hw-scroll"><table class="hw-table"><thead><tr><th>型号</th><th>接入路数</th><th>总码率</th><th>输入协议</th><th>输出协议</th><th>存储（选配）</th><th>网络接口</th><th>尺寸 / 重量 / 供电</th></tr></thead><tbody>
+      <tr><th><a href="hw-nvr-16-4g.html" target="_blank" rel="noopener">16 路 4G 版<span>EasyNVR-30M16ACH-4G</span></a></th><td class="mono">16 路</td><td class="mono">30 Mbit</td><td>RTSP / RTMP / RTP / UDP-TS / HTTP-FLV</td><td>HTTP-FLV / RTSP / RTMP / WS-FLV / WS-RAW / ONVIF / GB28181（7 种）</td><td>1×512GB TF卡</td><td>4G 全网通 + 1×100Mbit</td><td>130×83×31mm / 210g / DC-12V</td></tr>
+      <tr><th><a href="hw-nvr-16.html" target="_blank" rel="noopener">16 路<span>EasyNVR-30M16ACH</span></a></th><td class="mono">16 路</td><td class="mono">30 Mbit</td><td>RTSP / RTMP / RTP / UDP-TS / HTTP-FLV</td><td>HTTP-FLV / RTSP / RTMP / WS-FLV / WS-RAW / ONVIF / GB28181（7 种）</td><td>1×512GB TF卡</td><td>1×100Mbit</td><td>270×215×44mm / 1027g / DC-12V</td></tr>
+      <tr><th><a href="hw-nvr-20.html" target="_blank" rel="noopener">20 路<span>EasyNVR-40M20CH</span></a></th><td class="mono">20 路</td><td class="mono">40 Mbit</td><td>HTTP / RTSP / RTMP / RTMPS / RTP / UDP-TS</td><td>HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / ONVIF / WEBRTC / GB28181（10 种）</td><td>1×16TB 硬盘</td><td>1×100Mbit</td><td>270×216×45mm / 1051g / DC-12V</td></tr>
+      <tr><th><a href="hw-nvr-32.html" target="_blank" rel="noopener">32 路<span>EasyNVR-50M32CH</span></a></th><td class="mono">32 路</td><td class="mono">50 Mbit</td><td>HTTP / RTSP / RTMP / RTP / UDP-TS</td><td>HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / WEBRTC / ONVIF / GB28181（10 种）</td><td>1×16TB 硬盘</td><td>1×100Mbit</td><td>270×216×45mm / 1051g / DC-12V</td></tr>
+      <tr class="cur"><th>33 路双网口<span>EasyNVR-200M33DCH</span></th><td class="mono">33 路</td><td class="mono">200 Mbit</td><td>HTTP / RTSP / RTMP / RTP / UDP-TS</td><td>HTTP-FLV / RTSP / RTMP / UDP-TS / HLS / WS-FLV / WS-RAW / WEBRTC / ONVIF / GB28181（10 种）</td><td>1×16TB 硬盘</td><td>2×1000Mbit</td><td>270×216×45mm / 1051g / DC-12V</td></tr>
+      <tr><th><a href="hw-easycvr-64.html" target="_blank" rel="noopener">x86 型<span>EasyCVR-1000M64DCH</span></a></th><td class="mono">64 路及以上</td><td class="mono">2000 Mbit</td><td>RTSP / RTMP / HTTP / ONVIF + 海康 / 大华 SDK + 私有协议主动注册</td><td>平台分发（直播 / 录像 / 级联）</td><td>本地硬盘 + 对象云存储</td><td>2×1000Mbit</td><td>168×127×50mm / 约 1.2kg / DC-12V</td></tr>
+    </tbody></table></div></div>
+  </div>
+</section>
+
+<section class="dsec" id="related">
+  <div class="wrap">
+    <div class="dsec-head"><span class="eyebrow">More Hardware</span><h2 class="dsec-title">相关硬件</h2></div>
+    <div class="drel">
+      <a class="drel-card" href="hw-nvr-32.html" target="_blank" rel="noopener" style="--c:#2f7de1"><div class="drel-photo"><img src="resource/img/hardware/push-32.webp" alt="32 路视频（推流）网关" loading="lazy"></div><div class="drel-body"><span class="drel-model">EasyNVR-50M32CH</span><h4>32 路视频（推流）网关</h4><p>32 路 50 Mbit，输出含 WebRTC，监控视频可在浏览器实时查看。</p></div></a>
+      <a class="drel-card" href="hw-easycvr-64.html" target="_blank" rel="noopener" style="--c:#2f7de1"><div class="drel-photo"><img src="resource/img/hardware/edge-cvr.webp" alt="x86 型视频（推流）网关" loading="lazy"></div><div class="drel-body"><span class="drel-model">EasyCVR-1000M64DCH</span><h4>x86 型视频（推流）网关</h4><p>x86 软硬一体整机，64 路及以上 / 2000 Mbit，多协议与私有协议接入、录像回看、AI 诊断与平台级联。</p></div></a>
+      <a class="drel-card" href="hw-nvr-16-4g.html" target="_blank" rel="noopener" style="--c:#2f7de1"><div class="drel-photo"><img src="resource/img/hardware/push-16-4g.webp" alt="16 路 4G 视频（推流）网关" loading="lazy"></div><div class="drel-body"><span class="drel-model">EasyNVR-30M16ACH-4G</span><h4>16 路 4G 视频（推流）网关</h4><p>自带 4G 全网通与串口透传，1×512GB TF卡录像，插卡即可把现场 IPC 推到云端。</p></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="dcta" id="cta">
+  <div class="wrap">
+    <div class="dcta-box">
+      <div>
+        <span class="eyebrow">Contact</span>
+        <h3>硬件选型、样机申请与批量采购</h3>
+        <p>告诉我们接入路数、所需协议与使用场景，我们给出型号建议与报价。</p>
+      </div>
+      <div class="dcta-actions">
+        <a class="btn btn-primary" href="tel:18855115353">188-5511-5353</a>
+        <a class="btn btn-ghost" href="index.html#hardware">查看全部硬件</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-contact" id="contact">
+      <div class="fc-about">
+        <img class="foot-logo" src="resource/img/logo-alpha.png" alt="EasyDarwin">
+        <p>EasyDarwin 是个社区，本着为社会创造价值的理念，从流媒体音视频的行业角度出发，能干多少就干多少！为大家提供丰富的行业产品聚合，让大家在纷繁复杂的行业产品中，能选择到属于自己的高性价比的产品和内容。</p>
+        <p>为帮助用户更高效地解决技术需求与问题，EasyDarwin 推出线下快速响应服务，通过面对面支持，大幅提升问题解决效率。</p>
+        <button class="fc-more" id="svcMore" type="button">了解线下服务详情 <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="fc-contact">
+        <h4>联系我们</h4>
+        <ul class="fc-list">
+          <li><span>开发资料</span><div><a href="https://github.com/EasyDarwin" target="_blank" rel="noopener">Github</a><small>源码、Issue 与 Release</small></div></li>
+          <li><span>视频教程</span><div><a href="https://space.bilibili.com/3546839548692857" target="_blank" rel="noopener">B站</a><small>EasyDarwin 官方账号</small></div></li>
+          <li><span>合作咨询</span><div>188-5511-5353<small>Tel &amp; WeChat</small></div></li>
+          <li><span>社区服务</span><div>安徽合肥高新区<small>线下快速响应技术支持</small></div></li>
+        </ul>
+      </div>
+      <div class="fc-qr">
+        <figure><img src="resource/img/contact/wechat-mp.jpg" alt="EasyDarwin 微信公众号二维码" loading="lazy"><figcaption>微信公众号</figcaption></figure>
+        <figure><img src="resource/img/contact/wechat-channels.png" alt="EasyDarwin 微信视频号二维码" loading="lazy"><figcaption>微信视频号</figcaption></figure>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Copyright © 2026 EasyDarwin · 皖ICP备14018369号</span>
+      <span><a href="https://www.easydarwin.org/p/aboutus.html" target="_blank" rel="noopener">关于我们</a>　·　<a href="https://www.easydarwin.org/p/agreement.html" target="_blank" rel="noopener">用户协议</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== Hardware image viewer ===== -->
+<div class="hw-light" id="hwLight" role="dialog" aria-modal="true" aria-label="硬件图片查看">
+  <button class="hw-light-close" type="button" aria-label="关闭">×</button>
+  <div class="hw-light-stage">
+    <img alt="">
+  </div>
+  <div class="hw-light-bar">
+    <span class="hw-light-cap"></span>
+    <button class="hw-light-btn" type="button" data-zoom="out" aria-label="缩小">−</button>
+    <span class="hw-light-pct">100%</span>
+    <button class="hw-light-btn" type="button" data-zoom="in" aria-label="放大">+</button>
+    <span class="hw-light-hint">滚轮缩放 · 拖拽平移 · 双击切换 · Esc 关闭</span>
+  </div>
+</div>
+
+<!-- ===== Service modal ===== -->
+<div class="modal" id="svcModal" role="dialog" aria-modal="true" aria-labelledby="svcTitle">
+  <div class="modal-panel">
+    <button class="modal-close" type="button" aria-label="关闭">×</button>
+    <span class="eyebrow">On-site Service</span>
+    <h3 id="svcTitle">线下快速响应服务</h3>
+    <p class="modal-lead">为帮助用户更高效地解决技术需求与问题，EasyDarwin 推出线下快速响应服务，通过面对面支持，大幅提升问题解决效率。具体服务模式如下：</p>
+    <div class="svc-grid">
+      <div class="svc-card">
+        <span class="svc-tag">方式一</span>
+        <h4>需求方前往 EasyDarwin 团队所在地<br>（安徽合肥高新区）</h4>
+        <dl>
+          <div><dt>技术服务费</dt><dd><b>¥2000</b> 元 / 人 / 天</dd></div>
+          <div><dt>服务内容</dt><dd>安排专职人员全程接待，进行需求对接与调试支持</dd></div>
+          <div><dt>食宿安排</dt><dd>需求方人员的食宿费用由 EasyDarwin 团队承担</dd></div>
+        </dl>
+      </div>
+      <div class="svc-card">
+        <span class="svc-tag">方式二</span>
+        <h4>EasyDarwin 团队前往需求方所在地<br>（中国任意一 / 二 / 三线城市）</h4>
+        <dl>
+          <div><dt>技术服务费</dt><dd><b>¥2500</b> 元 / 人 / 天</dd></div>
+          <div><dt>服务内容</dt><dd>派遣专职人员赴需求方现场进行技术支持与调试</dd></div>
+          <div><dt>差旅食宿</dt><dd>EasyDarwin 团队差旅及食宿费用自理</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="modal-foot">如有需要，欢迎联系进一步沟通具体安排。<br><b>188-5511-5353</b>（Tel &amp; WeChat）</div>
+  </div>
+</div>
+
+<script>
+/* ============ 硬件图片：点击查看大图 ============ */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+const hwLight = document.getElementById('hwLight');
+const hwStage = hwLight.querySelector('.hw-light-stage');
+const hwLightImg = hwStage.querySelector('img');
+const hwLightCap = hwLight.querySelector('.hw-light-cap');
+const hwLightPct = hwLight.querySelector('.hw-light-pct');
+let hwS = 1, hwTx = 0, hwTy = 0, hwDrag = null;
+const hwApply = () => {
+  hwLightImg.style.transform = 'translate(' + hwTx + 'px,' + hwTy + 'px) scale(' + hwS + ')';
+  hwLightPct.textContent = Math.round(hwS * 100) + '%';
+};
+const hwScaleTo = (ns, ox, oy) => {
+  const k = ns / hwS;
+  hwTx = k * hwTx + ox * (1 - k);
+  hwTy = k * hwTy + oy * (1 - k);
+  hwS = ns;
+  if (hwS === 1) { hwTx = 0; hwTy = 0; }
+  hwApply();
+};
+const hwOpen = img => {
+  hwLightImg.src = img.currentSrc || img.src;
+  hwLightImg.alt = img.alt || '';
+  hwLightCap.textContent = img.alt || '';
+  hwS = 1; hwTx = 0; hwTy = 0; hwApply();
+  hwLight.classList.add('open');
+  document.body.style.overflow = 'hidden';
+};
+const hwClose = () => { hwLight.classList.remove('open'); document.body.style.overflow = ''; };
+
+document.addEventListener('click', e => {
+  const img = e.target.closest && e.target.closest('.hw-photo img');
+  if (img) { hwOpen(img); return; }
+  if (e.target === hwStage || e.target.closest('.hw-light-close')) hwClose();
+});
+hwStage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = hwLightImg.getBoundingClientRect();
+  hwScaleTo(clamp(hwS * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 1, 6), e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+}, {passive:false});
+hwStage.addEventListener('pointerdown', e => {
+  if (hwS <= 1) return;
+  hwDrag = {x: e.clientX - hwTx, y: e.clientY - hwTy};
+  hwStage.classList.add('drag');
+  hwStage.setPointerCapture(e.pointerId);
+});
+hwStage.addEventListener('pointermove', e => {
+  if (!hwDrag) return;
+  hwTx = e.clientX - hwDrag.x; hwTy = e.clientY - hwDrag.y;
+  hwApply();
+});
+const hwEndDrag = () => { hwDrag = null; hwStage.classList.remove('drag'); };
+hwStage.addEventListener('pointerup', hwEndDrag);
+hwStage.addEventListener('pointercancel', hwEndDrag);
+hwLightImg.addEventListener('dblclick', () => hwScaleTo(hwS > 1 ? 1 : 2, 0, 0));
+hwLight.querySelectorAll('.hw-light-btn').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation();
+  hwScaleTo(clamp(hwS * (b.dataset.zoom === 'in' ? 1.3 : 1 / 1.3), 1, 6), 0, 0);
+}));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && hwLight.classList.contains('open')) hwClose(); });
+
+/* ============ Header / menu ============ */
+const header = document.getElementById('header');
+const navLinks = document.getElementById('navLinks');
+const menuToggle = document.getElementById('menuToggle');
+window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 60), {passive:true});
+menuToggle.addEventListener('click', () => { menuToggle.classList.toggle('open'); navLinks.classList.toggle('open'); });
+navLinks.addEventListener('click', e => { if (e.target.tagName === 'A') { menuToggle.classList.remove('open'); navLinks.classList.remove('open'); } });
+
+/* ============ 二级导航高亮 ============ */
+const dnavLinks = Array.from(document.querySelectorAll('.dnav a'));
+const dnavMap = {};
+dnavLinks.forEach(a => { dnavMap[a.getAttribute('href').slice(1)] = a; });
+const sio = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    dnavLinks.forEach(a => a.classList.remove('active'));
+    const cur = dnavMap[en.target.id];
+    if (cur) cur.classList.add('active');
+  });
+}, {rootMargin:'-42% 0px -54% 0px'});
+document.querySelectorAll('main section[id]').forEach(s => sio.observe(s));
+
+/* ============ Service modal ============ */
+const svcModal = document.getElementById('svcModal');
+const svcMore = document.getElementById('svcMore');
+if (svcModal && svcMore) {
+  svcMore.addEventListener('click', () => svcModal.classList.add('open'));
+  svcModal.addEventListener('click', e => { if (e.target === svcModal || e.target.closest('.modal-close')) svcModal.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') svcModal.classList.remove('open'); });
+}
+</script>
+</body>
+</html>
