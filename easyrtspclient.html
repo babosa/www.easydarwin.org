@@ -453,16 +453,15 @@ pre code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
 }
 
 /* ============ Share ============ */
-.title-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 20px}
-.title-row .ptitle{margin:0}
-.title-row .share-btn{margin-top:1px}
-.dtitle-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-top:14px}
-.dtitle-row h1{margin:0}
-.dtitle-row .share-btn{margin-top:3px}
-.share-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 2px 8px rgba(8,40,28,.05);transition:transform .2s,border-color .2s,background .2s;flex-shrink:0}
-.share-btn img{width:16px;height:16px;display:block}
-.share-btn:hover{transform:translateY(-1px);border-color:var(--green);background:var(--green-soft)}
-.share-btn:active{transform:translateY(0)}
+.title-row,.dtitle-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.title-row{margin:0 0 20px}
+.dtitle-row{margin-top:14px}
+.title-row .ptitle,.dtitle-row h1{margin:0}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;flex-shrink:0;transition:background .2s,color .2s}
+.share-btn svg{width:17px;height:17px;display:block}
+.share-btn:hover{background:color-mix(in srgb,var(--c,var(--green)) 11%,transparent);color:var(--c,var(--green))}
+.share-btn:active{background:color-mix(in srgb,var(--c,var(--green)) 18%,transparent)}
+.share-btn:focus-visible{outline:2px solid var(--c,var(--green));outline-offset:2px}
 .share-toast{position:fixed;left:50%;bottom:34px;z-index:400;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 12px 32px rgba(8,40,28,.22);transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .share-toast.in{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -507,7 +506,7 @@ s.parentNode.insertBefore(hm, s);
     <nav class="crumb" aria-label="面包屑">
       <a href="index.html">首页</a><i>/</i><a href="index.html#products">产品</a><i>/</i><span>EasyRTSPClient</span>
     </nav>
-    <div class="title-row"><h1 class="ptitle">EasyRTSPClient<span>（RTSP 取流组件）</span></h1><button class="share-btn" type="button" data-share-name="EasyRTSPClient" aria-label="复制EasyRTSPClient名称与链接" title="复制产品名与链接"><img src="resource/img/share-icon.png" alt=""></button></div>
+    <div class="title-row"><h1 class="ptitle">EasyRTSPClient<span>（RTSP 取流组件）</span></h1><button class="share-btn" type="button" data-share-name="EasyRTSPClient" aria-label="复制EasyRTSPClient名称与链接" title="复制产品名与链接"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51L8.59 10.49"/></svg></button></div>
     <div class="psummary">
       <ul>
         <li><b>功能概述：</b>一套稳定、易用、支持断线重连的 RTSP Client 组件，把 RTSP 的 OPTIONS / DESCRIBE / SETUP / PLAY 整个交互流程封装成几个简单接口，取流过程中不用再操心内存释放。支持 RTP over TCP 与 UDP 在线切换，同时兼容 IPv4 与 IPv6 网络环境。做 RTSP 拉流、接入海康 RTSP 或大华 RTSP 设备，都不用自己写信令栈。</li>
