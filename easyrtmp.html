@@ -256,6 +256,19 @@ footer{background:var(--mist);color:var(--muted);padding:56px 0 0;border-top:1px
   .modal-panel h3{font-size:21px}
   .sec-head{margin-bottom:34px}
 }
+/* ============ Share ============ */
+.title-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.title-row .ptitle{margin:0}
+.title-row .share-btn{margin-top:1px}
+.dtitle-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dtitle-row h1{margin:0}
+.dtitle-row .share-btn{margin-top:3px}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 2px 8px rgba(8,40,28,.05);transition:transform .2s,border-color .2s,background .2s;flex-shrink:0}
+.share-btn img{width:16px;height:16px;display:block}
+.share-btn:hover{transform:translateY(-1px);border-color:var(--green);background:var(--green-soft)}
+.share-btn:active{transform:translateY(0)}
+.share-toast{position:fixed;left:50%;bottom:34px;z-index:400;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 12px 32px rgba(8,40,28,.22);transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share-toast.in{opacity:1;transform:translate(-50%,0)}
 </style>
 <style>
 /* ============ Product page ============ */
@@ -558,19 +571,6 @@ s.parentNode.insertBefore(hm, s);
           .b1{font:600 13.5px -apple-system,"PingFang SC",sans-serif;fill:#0f172a;text-anchor:middle}
           .b2{font:12px "SFMono-Regular",Consolas,monospace;fill:#475569;text-anchor:middle}
         
-/* ============ Share ============ */
-.title-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 20px}
-.title-row .ptitle{margin:0}
-.title-row .share-btn{margin-top:1px}
-.dtitle-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-top:14px}
-.dtitle-row h1{margin:0}
-.dtitle-row .share-btn{margin-top:3px}
-.share-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 2px 8px rgba(8,40,28,.05);transition:transform .2s,border-color .2s,background .2s;flex-shrink:0}
-.share-btn img{width:16px;height:16px;display:block}
-.share-btn:hover{transform:translateY(-1px);border-color:var(--green);background:var(--green-soft)}
-.share-btn:active{transform:translateY(0)}
-.share-toast{position:fixed;left:50%;bottom:34px;z-index:400;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 12px 32px rgba(8,40,28,.22);transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.share-toast.in{opacity:1;transform:translate(-50%,0)}
 </style>
 
         <text class="h" x="20" y="30">业务线程（调用方）</text>
