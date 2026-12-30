@@ -431,6 +431,20 @@ pre code{background:none;border:none;padding:0;color:inherit;font-size:inherit}
   .decoders,.tries{grid-template-columns:1fr}
   .fmts{grid-template-columns:1fr}
 }
+
+/* ============ Share ============ */
+.title-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.title-row .ptitle{margin:0}
+.title-row .share-btn{margin-top:1px}
+.dtitle-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dtitle-row h1{margin:0}
+.dtitle-row .share-btn{margin-top:3px}
+.share-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 2px 8px rgba(8,40,28,.05);transition:transform .2s,border-color .2s,background .2s;flex-shrink:0}
+.share-btn img{width:16px;height:16px;display:block}
+.share-btn:hover{transform:translateY(-1px);border-color:var(--green);background:var(--green-soft)}
+.share-btn:active{transform:translateY(0)}
+.share-toast{position:fixed;left:50%;bottom:34px;z-index:400;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 12px 32px rgba(8,40,28,.22);transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share-toast.in{opacity:1;transform:translate(-50%,0)}
 </style>
 <script>
 var _hmt = _hmt || [];
@@ -451,6 +465,7 @@ s.parentNode.insertBefore(hm, s);
     <nav class="nav-links" id="navLinks">
       <a href="index.html">首页</a>
       <a href="index.html#products" class="active">产品</a>
+      <a href="index.html#hardware">硬件</a>
       <a href="index.html#toolbox">开源工具</a>
       <a href="#contact">联系我们</a>
     </nav>
@@ -472,7 +487,7 @@ s.parentNode.insertBefore(hm, s);
     <nav class="crumb" aria-label="面包屑">
       <a href="index.html">首页</a><i>/</i><a href="index.html#products">产品</a><i>/</i><span>EasyPlayer.js</span>
     </nav>
-    <h1 class="ptitle">EasyPlayer.js<span>（H5 播放器）</span></h1>
+    <div class="title-row"><h1 class="ptitle">EasyPlayer.js<span>（H5 播放器）</span></h1><button class="share-btn" type="button" data-share-name="EasyPlayer.js" aria-label="复制EasyPlayer.js名称与链接" title="复制产品名与链接"><img src="resource/img/share-icon.png" alt=""></button></div>
     <div class="psummary">
       <ul>
         <li><b>功能概述：</b>EasyPlayer 系列的 H5 版本，在浏览器里直接播放 HTTP-FLV、WS-FLV、HLS、WebRTC、FMP4、裸流与 MPEG-TS 等直播与点播流，不需要安装任何插件。支持 H.264、H.265、AAC、G711A、G711U、Mp3 等编码，并提供截图、录像、水印、电子放大、多分屏与语音对讲等播放控制能力。作为一款网页播放器，它把 FLV 播放器、HLS 播放器与 WebRTC 播放器的能力合在一个组件里，做到真正的无插件播放。</li>
@@ -960,6 +975,47 @@ document.querySelectorAll('.copy').forEach(btn => {
     }
   });
 });
+
+/* ============ 分享：复制产品名 + 链接 ============ */
+(function(){
+  const btn = document.querySelector('.share-btn');
+  if (!btn) return;
+  let toast = document.querySelector('.share-toast');
+  if (!toast) { toast = document.createElement('div'); toast.className = 'share-toast'; document.body.appendChild(toast); }
+  let tid;
+  const getUrl = () => {
+    const canonical = document.querySelector('link[rel="canonical"]');
+    return (canonical && canonical.href) || location.href;
+  };
+  const fallbackCopy = text => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  };
+  const notify = ok => {
+    toast.textContent = ok ? ('已复制：' + btn.dataset.shareName + ' ' + getUrl()) : '复制失败，请手动复制地址';
+    toast.classList.add('in');
+    clearTimeout(tid);
+    tid = setTimeout(() => toast.classList.remove('in'), 2200);
+  };
+  btn.addEventListener('click', () => {
+    const text = btn.dataset.shareName + ' ' + getUrl();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      let done = false;
+      const finish = ok => { if (!done) { done = true; notify(ok); } };
+      navigator.clipboard.writeText(text).then(() => finish(true), () => finish(fallbackCopy(text)));
+      setTimeout(() => finish(fallbackCopy(text)), 800);
+    } else {
+      notify(fallbackCopy(text));
+    }
+  });
+})();
 </script>
 </body>
 </html>
